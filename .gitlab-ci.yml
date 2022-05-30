@@ -3,11 +3,11 @@ stages:
 
 apply_manifests:
   stage: deploy
-  image: ruby:3-alpine
+  image: registry.gitlab.com/thor77/images/ci-deploy
   tags:
     - deploy
   variables:
     KUBERNETES_SERVICE_ACCOUNT_OVERWRITE: ci-deploy
   script:
-    - ./setup_kubectl.sh
+    - setup-kubectl
     - kubectl -n turniere-frontend-dev get pods
