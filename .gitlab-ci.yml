@@ -1,0 +1,12 @@
+stages:
+  - deploy
+
+apply_manifests:
+  stage: deploy
+  tags:
+    - deploy
+  variables:
+    KUBERNETES_SERVICE_ACCOUNT_OVERWRITE: ci-deploy
+  script:
+    - ./setup_kubectl.sh
+    - kubectl -n turniere-frontend-dev get pods
