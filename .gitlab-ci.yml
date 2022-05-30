@@ -3,6 +3,7 @@ stages:
 
 apply_manifests:
   stage: deploy
+  image: ruby:3-alpine
   tags:
     - deploy
   variables:
