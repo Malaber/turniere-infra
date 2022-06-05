@@ -1,13 +1,7 @@
 stages:
-  - deploy
+  - test
 
-apply_manifests:
-  stage: deploy
-  image: registry.gitlab.com/thor77/images/ci-deploy
-  tags:
-    - deploy
-  variables:
-    KUBERNETES_SERVICE_ACCOUNT_OVERWRITE: ci-deploy
+helm_lint:
+  stage: test
   script:
-    - setup-kubectl
-    - kubectl -n turniere-frontend-dev get pods
+    - helm lint applications
