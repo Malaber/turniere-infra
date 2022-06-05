@@ -2,6 +2,7 @@ stages:
   - test
 
 helm_lint:
+  image: alpine/helm
   stage: test
   script:
     - helm lint applications
