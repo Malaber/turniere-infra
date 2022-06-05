@@ -2,7 +2,9 @@ stages:
   - test
 
 helm_lint:
-  image: alpine/helm
+  image:
+    name: alpine/helm:3.9.0
+    entrypoint: ['']
   stage: test
   script:
     - helm lint applications
