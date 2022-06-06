@@ -4,3 +4,5 @@ spec:
 turniere:
   backend:
     tag: '6afc5a9e627e38d9fb5b75ceae55d4aaaeb9fcf7'
+  frontend:
+    tag: '9e5d0f25864e003dfffa6c3f41dabaf87034deaf'
