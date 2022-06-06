@@ -21,3 +21,8 @@ spec:
           tag: '{{ .Values.turniere.backend.tag }}'
         ingress:
           host: backend.turnie.re
+  syncPolicy:
+    automated:
+      prune: true
+    syncOptions:
+    - CreateNamespace=true
