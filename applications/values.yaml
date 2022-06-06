@@ -1,3 +1,6 @@
 spec:
   destination:
     server: https://kubernetes.default.svc
+turniere:
+  backend:
+    tag: '6afc5a9e627e38d9fb5b75ceae55d4aaaeb9fcf7'
