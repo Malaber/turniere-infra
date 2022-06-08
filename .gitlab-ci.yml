@@ -1,5 +1,6 @@
 stages:
   - test
+  - deploy
 
 helm_lint:
   image:
@@ -8,3 +9,11 @@ helm_lint:
   stage: test
   script:
     - helm lint applications
+
+deploy:
+  image: alpine:3
+  stage: deploy
+  rules:
+    - if: $CI_PIPELINE_SOURCE == pipeline
+  script:
+    - echo "deploying project $SOURCE_PROJECT tag $IMAGE_COMMIT_SHA now"

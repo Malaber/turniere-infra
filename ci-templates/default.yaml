@@ -23,18 +23,13 @@ build_image:
 
 trigger_deployment:
   stage: deploy
-  image:
-    name: curlimages/curl
-    entrypoint: [""]
-  script:
-    # project id 36609327 = turniere/turniere-infra
-    - |
-      curl --fail --request POST \
-        --form "token=$CI_JOB_TOKEN" \
-        --form ref=master \
-        --form "variables[IMAGE_COMMIT_SHA]=$CI_SOMMIT_SHA" \
-        "https://gitlab.example.com/api/v4/projects/36609327/trigger/pipeline"
   rules:
     - if: $CI_COMMIT_BRANCH == CI_DEFAULT_BRANCH
       when: on_success
     - when: manual
+  variables:
+    SOURCE_PROJECT: $CI_PROJECT_NAME
+    IMAGE_COMMIT_SHA: $CI_COMMIT_SHA
+  trigger:
+    project: turniere/turniere-infra
+    strategy: depend
