@@ -20,5 +20,6 @@ git config user.name "${GIT_COMMIT_NAME}"
 git commit -m "CI version update $SOURCE_PROJECT" -- applications/values.yaml
 
 # push
+chmod 600 "$GIT_SSH_PRIVKEY"
 export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o IdentityFile=$GIT_SSH_PRIVKEY"
 git push -o ci.skip origin HEAD:master

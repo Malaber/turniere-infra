@@ -17,8 +17,6 @@ deploy:
   stage: deploy
   rules:
     - if: $CI_PIPELINE_SOURCE == "pipeline"
-  before_script:
-    - chmod 600 "$GIT_SSH_PRIVKEY"
   script:
     - echo "deploying project $SOURCE_PROJECT tag $IMAGE_COMMIT_SHA now"
     - ./ci/deploy.sh
