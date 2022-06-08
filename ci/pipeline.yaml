@@ -18,7 +18,9 @@ build_image:
         --destination "${CI_REGISTRY_IMAGE}/${env}:latest" \
         --destination "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}" \
         --destination "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}" \
-        --build-arg base_commit="$CI_COMMIT_SHA"
+        --build-arg base_commit="$CI_COMMIT_SHA" \
+        --cache=true \
+        --cache-copy-layers=true
       done
 
 trigger_deployment:
