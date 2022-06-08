@@ -7,6 +7,8 @@ helm_lint:
     name: alpine/helm:3.9.0
     entrypoint: ['']
   stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "pipeline"
   script:
     - helm lint applications
 
