@@ -18,11 +18,11 @@ spec:
     helm:
       values: |
         image:
-          tag: '{{ .Values.turniere.frontend.tag }}'
+          tag: '{{ .Values.turniere-frontend.tag }}'
         ingress:
-          host: frontend.turnie.re
+          host: '{{ .Values.turniere-frontend.host }}'
         turniere:
-          backend: 'https://backend.turnie.re'
+          backend: 'https://{{ .Values.turniere-backend.host }}'
   syncPolicy:
     automated:
       prune: true

@@ -1,8 +1,9 @@
 spec:
   destination:
     server: https://kubernetes.default.svc
-turniere:
-  backend:
-    tag: '95d5de74c6ed6e0d8b378226c9fccedd35de51b0'
-  frontend:
-    tag: '9e5d0f25864e003dfffa6c3f41dabaf87034deaf'
+
+turniere-backend:
+  host: 'backend.turnie.re'
+
+turniere-frontend:
+  host: 'frontend.turnie.re'
