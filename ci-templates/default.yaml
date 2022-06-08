@@ -24,7 +24,7 @@ build_image:
 trigger_deployment:
   stage: deploy
   rules:
-    - if: $CI_COMMIT_BRANCH == CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: on_success
     - when: manual
   variables:
