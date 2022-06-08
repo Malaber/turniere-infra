@@ -21,4 +21,4 @@ deploy:
     - chmod 600 "$GIT_SSH_PRIVKEY"
   script:
     - echo "deploying project $SOURCE_PROJECT tag $IMAGE_COMMIT_SHA now"
-    - ${CI_PROJECT_DIR}/ci/deploy.sh
+    - ./ci/deploy.sh

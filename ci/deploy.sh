@@ -1,11 +1,4 @@
-#!/bin/bash
-# verify supported project
-projects=("turniere-frontend" "turniere-backend")
-if [[ ! "${projects[*]}" =~ $SOURCE_PROJECT ]]; then
-  echo "unsupport project $SOURCE_PROJECT"
-  exit 1
-fi
-
+#!/bin/sh
 project_suffix="$(echo "$SOURCE_PROJECT" | cut -d- -f2)"
 
 # update values
