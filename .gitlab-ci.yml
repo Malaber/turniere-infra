@@ -11,7 +11,7 @@ helm_lint:
     - helm lint applications
 
 deploy:
-  image: alpine:3
+  image: registry.gitlab.com/thor77/images/ci-deploy:latest
   stage: deploy
   rules:
     - if: $CI_PIPELINE_SOURCE == "pipeline"
