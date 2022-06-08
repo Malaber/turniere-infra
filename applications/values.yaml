@@ -2,8 +2,8 @@ spec:
   destination:
     server: https://kubernetes.default.svc
 
-turniere-backend:
-  host: 'backend.turnie.re'
-
-turniere-frontend:
-  host: 'frontend.turnie.re'
+turniere:
+  backend:
+    host: 'backend.turnie.re'
+  frontend:
+    host: 'frontend.turnie.re'

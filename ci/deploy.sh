@@ -6,11 +6,13 @@ if [[ ! "${projects[*]}" =~ $SOURCE_PROJECT ]]; then
   exit 1
 fi
 
+project_suffix="$(echo "$SOURCE_PROJECT" | cut -d- -f2)"
+
 # update values
 values_path="applications/values.yaml"
 values_tmp=$(mktemp)
 
-filter=".turniere[\"${SOURCE_PROJECT}\"][\"tag\"] = \"${IMAGE_COMMIT_SHA}\""
+filter=".turniere[\"${project_suffix}\"][\"tag\"] = \"${IMAGE_COMMIT_SHA}\""
 yq -y "$filter" "$values_path" > "$values_tmp"
 mv "$values_tmp" "$values_path"
 

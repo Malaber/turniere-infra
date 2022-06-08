@@ -18,9 +18,9 @@ spec:
     helm:
       values: |
         image:
-          tag: '{{ .Values.turniere-backend.tag }}'
+          tag: '{{ .Values.turniere.backend.tag }}'
         ingress:
-          host: '{{ .Values.turniere-backend.host }}'
+          host: '{{ .Values.turniere.backend.host }}'
   syncPolicy:
     automated:
       prune: true
