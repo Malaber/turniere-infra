@@ -14,6 +14,6 @@ deploy:
   image: alpine:3
   stage: deploy
   rules:
-    - if: $CI_PIPELINE_SOURCE == pipeline
+    - if: $CI_PIPELINE_SOURCE == "pipeline"
   script:
     - echo "deploying project $SOURCE_PROJECT tag $IMAGE_COMMIT_SHA now"
