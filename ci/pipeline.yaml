@@ -3,6 +3,14 @@ stages:
   - test
   - deploy
 
+helm_lint:
+  image:
+    name: alpine/helm:3.9.0
+    entrypoint: ['']
+  stage: test
+  script:
+    - helm lint chart
+
 build_image:
   stage: build
   image:
