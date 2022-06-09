@@ -20,7 +20,9 @@ spec:
         image:
           tag: '{{ .Values.turniere.frontend.tag }}'
         ingress:
-          host: '{{ .Values.turniere.frontend.host }}'
+          hosts:
+            - '{{ .Values.turniere.frontend.host }}'
+            - 'turnie.re'
         turniere:
           backend: 'https://{{ .Values.turniere.backend.host }}'
   syncPolicy:
