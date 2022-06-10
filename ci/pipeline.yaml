@@ -1,8 +1,10 @@
 helm_lint:
+  stage: test
   image:
     name: alpine/helm:3.9.0
     entrypoint: ['']
-  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
   script:
     - helm lint chart
 
@@ -30,8 +32,9 @@ build_image:
 trigger_deployment:
   stage: deploy
   rules:
+    - if: $CI_PIPELINE_SOURCE != "push"
+      when: never
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: on_success
     - when: manual
   variables:
     SOURCE_PROJECT: $CI_PROJECT_NAME
