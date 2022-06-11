@@ -18,7 +18,7 @@ spec:
     helm:
       values: |
         image:
-          repository: registry.gitlab.com/turniere/turniere-frontend/refs
+          repository: registry.gitlab.com/turniere/turniere-frontend/production/refs
           tag: 'TUR-23'
           pullPolicy: Always
         ingress:
