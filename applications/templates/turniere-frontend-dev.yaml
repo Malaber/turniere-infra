@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: turniere-frontend-dev
+  namespace: argocd
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: turniere-frontend-dev
+    server: {{ .Values.spec.destination.server }}
+  project: default
+  source:
+    repoURL: https://gitlab.com/turniere/turniere-frontend.git
+    # TODO: change to master/HEAD
+    targetRevision: TUR-25
+    path: chart
+    helm:
+      values: |
+        image:
+          repository: registry.gitlab.com/turniere/turniere-frontend/refs
+          tag: 'TUR-23'
+          pullPolicy: Always
+        ingress:
+          hosts:
+            - 'frontend-dev.turnie.re'
+        turniere:
+          backend: 'https://{{ .Values.turniere.backend.host }}'
+  syncPolicy:
+    automated:
+      prune: true
+    syncOptions:
+    - CreateNamespace=true
