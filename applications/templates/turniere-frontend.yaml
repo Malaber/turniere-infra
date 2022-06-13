@@ -12,8 +12,7 @@ spec:
   project: default
   source:
     repoURL: https://gitlab.com/turniere/turniere-frontend.git
-    # TODO: change to master/HEAD
-    targetRevision: TUR-25
+    targetRevision: master
     path: chart
     helm:
       values: |
