@@ -17,6 +17,7 @@ deploy:
   stage: deploy
   rules:
     - if: $CI_PIPELINE_SOURCE == "pipeline"
+      allow_failure: true
   script:
     - echo "deploying project $SOURCE_PROJECT tag $IMAGE_COMMIT_SHA now"
     - ./ci/deploy.sh
