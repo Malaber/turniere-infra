@@ -12,7 +12,7 @@ shell-backend:
 	$(DC) exec backend ash
 
 shell-frontend:
-	$(DC) exec frontend bin/rails console
+	$(DC) exec frontend ash
 
 rails-shell:
 	$(DC) exec backend bin/rails console
