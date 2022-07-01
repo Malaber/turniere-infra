@@ -17,4 +17,4 @@ fi
 backend_image='registry.gitlab.com/turniere/turniere-backend/production/commits'
 frontend_image='registry.gitlab.com/turniere/turniere-frontend/production/commits'
 
-yq -y ".services.backend.image = \"${backend_image}:${backend_tag}\" | .services.frontend.image = \"${frontend_image}:${frontend_tag}\"" local/docker-compose.yml
+yq -y ".services.backend.image = \"${backend_image}:${backend_tag}\" | .services.frontend.image = \"${frontend_image}:${frontend_tag}\"" "$1"
