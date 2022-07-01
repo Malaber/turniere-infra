@@ -1,9 +1,11 @@
 DC := docker compose -f local/docker-compose.yml --project-name turniere --project-directory .
-$(shell local/generate_docker_compose.sh local/docker-compose.yml.tmpl > local/docker-compose.yml)
 
-runserver:
+runserver: generate-compose
 	$(DC) pull
 	$(DC) up
+
+generate-compose:
+	local/generate_docker_compose.sh local/docker-compose.yml.tmpl > local/docker-compose.yml
 
 down:
 	$(DC) down --remove-orphans
