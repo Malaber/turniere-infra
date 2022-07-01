@@ -6,3 +6,9 @@ runserver:
 
 down:
 	$(DC) down --remove-orphans
+
+shell:
+	$(DC) exec backend ash
+
+rails-shell:
+	$(DC) exec backend bin/rails console
