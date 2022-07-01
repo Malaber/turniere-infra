@@ -19,3 +19,6 @@ shell-frontend:
 
 rails-shell:
 	$(DC) exec backend bin/rails console
+
+push-db:
+	./local/push_local_db.sh
