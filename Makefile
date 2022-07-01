@@ -1,4 +1,6 @@
-DC=docker-compose -f local/docker-compose.yml --project-name turniere --project-directory .
+TMP := $(shell mktemp)
+DC := docker compose -f $(TMP) --project-name turniere --project-directory .
+$(shell local/generate_docker_compose.sh > $(TMP))
 
 runserver:
 	$(DC) pull
