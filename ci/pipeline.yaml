@@ -36,6 +36,7 @@ trigger_deployment:
       when: never
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - when: manual
+      allow_failure: true
   variables:
     SOURCE_PROJECT: $CI_PROJECT_NAME
     IMAGE_COMMIT_SHA: $CI_COMMIT_SHA
