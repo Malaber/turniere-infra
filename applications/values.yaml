@@ -7,4 +7,4 @@ turniere:
     tag: 234f3ec08864ad929a1f9cdb3765a2a28623d2e0
   frontend:
     host: frontend.turnie.re
-    tag: 01dc2a91490f544bc10b54c8ff9a75443266fe32
+    tag: a247a025edbbb4c05f0247c4e0c86112631eed9f
