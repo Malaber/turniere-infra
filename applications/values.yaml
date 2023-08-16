@@ -4,7 +4,7 @@ spec:
 turniere:
   backend:
     host: backend.turnie.re
-    tag: c5c4ae11db45b1b5e7aa258674a743b017cd1de1
+    tag: 72abf64f79827d757219dc5c4084c304de4f1fff
   frontend:
     host: frontend.turnie.re
     tag: c84bf122783915636d4042b23823d16ad7ffd893
