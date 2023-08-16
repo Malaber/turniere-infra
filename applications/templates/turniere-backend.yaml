@@ -12,7 +12,7 @@ spec:
   project: default
   source:
     repoURL: https://gitlab.com/turniere/turniere-backend.git
-    targetRevision: master
+    targetRevision: fix-sealed-secret
     path: chart
     helm:
       values: |
