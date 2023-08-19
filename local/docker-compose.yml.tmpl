@@ -13,6 +13,10 @@ services:
       - "3000:3000"
     depends_on:
       - database
+    networks:
+      - infra
+      - match
+
   frontend:
     image: registry.gitlab.com/turniere/turniere-frontend/production:latest
     restart: unless-stopped
@@ -22,6 +26,7 @@ services:
       - "80:80"
     depends_on:
       - backend
+
   database:
     image: postgres:11-alpine
     restart: unless-stopped
@@ -32,3 +37,11 @@ services:
       - ./local/database:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:5432:5432"
+    networks:
+      - infra
+
+networks:
+  infra:
+    driver: bridge
+  match:
+    driver: bridge
