@@ -10,14 +10,14 @@ services:
       - ./local/credentials.yml.enc:/app/config/credentials.yml.enc
       - ./local/master.key:/app/config/master.key
     ports:
-      - "4000:3000"
+      - "3000:3000"
     depends_on:
       - database
   frontend:
     image: registry.gitlab.com/turniere/turniere-frontend/production:latest
     restart: unless-stopped
     environment:
-      - TURNIERE_API_URL=http://localhost:4000
+      - TURNIERE_API_URL=http://localhost:3000
     ports:
       - "80:80"
     depends_on:
