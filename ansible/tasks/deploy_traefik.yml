@@ -1,0 +1,36 @@
+---
+-   name: Create traefik group
+    become: yes
+    group:
+        name: traefik
+        state: present
+-   name: Create turniere user
+    become: yes
+    user:
+        name: traefik
+        state: present
+        shell: /bin/bash
+        createhome: no
+        groups: "docker, traefik"
+-   name: Copy application files to server
+    become: yes
+    copy:
+        src: ../../services/docker/traefik
+        dest: /srv/docker/traefik
+        owner: turniere
+        group: turniere
+        mode: '0755'
+-   name: Ensure Correct permissions for traefik acme.json
+    become: yes
+    ansible.builtin.file:
+        path: /srv/docker/traefik/acme.json
+        owner: turniere
+        group: turniere
+        state: touch
+        mode: '0600'
+-   name: Start traefik
+    become: yes
+    become_user: turniere
+    command: docker compose -f /srv/docker/traefik/docker-compose.yml up -d
+    args:
+        chdir: /srv/docker/traefik

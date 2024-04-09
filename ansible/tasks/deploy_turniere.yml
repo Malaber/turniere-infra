@@ -1,4 +1,9 @@
 ---
+-   name: Create turniere group
+    become: yes
+    group:
+        name: turniere
+        state: present
 -   name: Create turniere user
     become: yes
     user:
@@ -6,24 +11,12 @@
         state: present
         shell: /bin/bash
         createhome: no
--   name: Create turniere group
-    become: yes
-    group:
-        name: turniere
-        state: present
--   name: Create server directory for turniere
-    become: yes
-    file:
-        path: /srv/docker
-        state: directory
-        owner: turniere
-        group: turniere
-        mode: '0755'
+        groups: "docker, turniere"
 -   name: Copy application files to server
     become: yes
     copy:
-        src: ../../services/docker/
-        dest: /srv/docker/
+        src: ../../services/docker/turniere
+        dest: /srv/docker/turniere
         owner: turniere
         group: turniere
         mode: '0755'
@@ -35,3 +28,9 @@
         group: turniere
         state: touch
         mode: '0600'
+-   name: Start turniere
+    become: yes
+    become_user: turniere
+    command: docker compose -f /srv/docker/turniere/docker-compose.yml up -d
+    args:
+        chdir: /srv/docker/turniere

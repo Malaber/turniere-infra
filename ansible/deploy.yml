@@ -3,5 +3,11 @@
     tasks:
         -   include_tasks: tasks/ssh_config.yml
         -   include_tasks: tasks/install_docker.yml
-        -   include_tasks: tasks/deploy_applications.yml
-        -   include_tasks: tasks/start_applications.yml
+
+-   hosts: hetzner
+    tasks:
+        -  include_tasks: tasks/deploy_traefik.yml
+
+-   hosts: all
+    tasks:
+        -   include_tasks: tasks/deploy_turniere.yml
