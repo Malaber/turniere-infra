@@ -16,18 +16,10 @@
     become: yes
     copy:
         src: ../../services/docker/turniere
-        dest: /srv/docker/turniere
+        dest: /srv/docker/
         owner: turniere
         group: turniere
         mode: '0755'
--   name: Ensure Correct permissions for traefik acme.json
-    become: yes
-    ansible.builtin.file:
-        path: /srv/docker/traefik/acme.json
-        owner: turniere
-        group: turniere
-        state: touch
-        mode: '0600'
 -   name: Start turniere
     become: yes
     become_user: turniere
