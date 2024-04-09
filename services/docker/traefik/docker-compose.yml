@@ -1,0 +1,21 @@
+version: '3'
+
+services:
+    traefik:
+        image: traefik:v2.10
+        restart: always
+        ports:
+            - "80:80"     # The HTTP port
+            - "443:443"
+            - "127.0.0.1:8080:8080" # The Web UI (enabled by --api.insecure=true) `ssh -L 8080:127.0.0.1:8080`
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+            - /srv/docker/traefik/traefik.yml:/traefik.yml
+            - /srv/docker/traefik/acme.json:/acme.json
+        container_name: "traefik"
+        networks:
+            - traefik
+
+networks:
+    traefik:
+        driver: bridge

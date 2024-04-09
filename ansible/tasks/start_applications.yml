@@ -1,0 +1,14 @@
+---
+-   name: Start traefik
+    become: yes
+    become_user: turniere
+    command: docker compose -f /srv/docker/traefik/docker-compose.yml up -d
+    args:
+        chdir: /srv/docker/traefik
+
+-   name: Start turniere
+    become: yes
+    become_user: turniere
+    command: docker compose -f /srv/docker/turniere/docker-compose.yml up -d
+    args:
+        chdir: /srv/docker/turniere

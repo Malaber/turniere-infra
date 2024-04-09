@@ -1,0 +1,33 @@
+log:
+    level: INFO
+
+entryPoints:
+    web:
+        address: ":80"
+        http:
+            redirections:
+                entryPoint:
+                    to: websecure
+                    scheme: https
+                    permanent: true
+    websecure:
+        address: ":443"
+
+providers:
+    docker:
+        exposedByDefault: false
+        endpoint: "unix:///var/run/docker.sock"
+        network: system_traefik
+
+api:
+    dashboard: true
+    insecure: true
+
+certificatesResolvers:
+    lets-encr:
+        acme:
+            #caServer: https://acme-staging-v02.api.letsencrypt.org/directory
+            storage: acme.json
+            email: info@turnie.re
+            httpChallenge:
+                entryPoint: web

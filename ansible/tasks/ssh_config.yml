@@ -1,0 +1,14 @@
+---
+-   name: Copy sshd_config to /etc/ssh/sshd_config
+    become: yes
+    copy:
+        src: ../../servers/general/sshd_config
+        dest: /etc/ssh/sshd_config
+        owner: root
+        group: root
+        mode: '0644'
+-   name: Restart sshd
+    become: yes
+    service:
+        name: sshd
+        state: restarted
