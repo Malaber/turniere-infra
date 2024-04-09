@@ -1,0 +1,7 @@
+-   become: yes
+    lineinfile:
+        path: /etc/sudoers
+        state: present
+        regexp: '^%sudo	ALL='
+        line: '%sudo ALL=(ALL:ALL) NOPASSWD: ALL'
+        validate: '/usr/sbin/visudo -cf %s'

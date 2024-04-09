@@ -1,9 +1,4 @@
 ---
--   hosts: all
-    tasks:
-        -   include_tasks: tasks/ssh_config.yml
-        -   include_tasks: tasks/install_docker.yml
-
 -   hosts: hetzner
     tasks:
         -  include_tasks: tasks/deploy_traefik.yml
