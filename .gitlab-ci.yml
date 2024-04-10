@@ -1,0 +1,16 @@
+stages:
+    - build
+#    - deploy
+
+include: 'ci/build_image.yaml'
+
+build_image:
+    variables:
+        DOCKER_IMAGE_ENVS: "production"
+
+#deploy:
+#    image: "${CI_REGISTRY_IMAGE}/${env}:latest"
+#    stage: deploy
+#    script:
+#        - echo "deploying project $SOURCE_PROJECT tag $IMAGE_COMMIT_SHA now"
+#        - ./ci/deploy.sh
