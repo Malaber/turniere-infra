@@ -1,5 +1,6 @@
 stages:
     - build
+    - update
     - deploy
 
 include: 'ci/build_image.yaml'
@@ -12,7 +13,17 @@ build_image:
         changes:
             - 'Dockerfile'
             - 'ci/build_image.yaml'
+    resource_group: build_image
 
+update_image_version:
+    image: "${CI_REGISTRY_IMAGE}/production:latest"
+    stage: update
+    script:
+        - python ci/update_image_version.py
+    resource_group: update_image_version
+    # run only if triggered by parent pipeline
+    rules:
+        - if: $CI_PIPELINE_SOURCE == "pipeline"
 
 deploy:
     image: "${CI_REGISTRY_IMAGE}/production:latest"
@@ -30,3 +41,4 @@ deploy:
         - chmod 644 ~/.ssh/config
     script:
         - make deploy
+    resource_group: deploy

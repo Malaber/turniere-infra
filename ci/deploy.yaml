@@ -9,8 +9,8 @@ trigger_deployment:
         - when: manual
           allow_failure: true
     variables:
-        SOURCE_PROJECT: $CI_PROJECT_NAME
-        IMAGE_COMMIT_SHA: $CI_COMMIT_SHA
+        UPDATE_TARGET: $CI_PROJECT_NAME
+        UPDATE_VERSION: $CI_COMMIT_SHA
     trigger:
         project: turniere/turniere-infra
         strategy: depend
