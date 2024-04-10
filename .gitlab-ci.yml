@@ -17,5 +17,13 @@ build_image:
 deploy:
     image: "${CI_REGISTRY_IMAGE}/production:latest"
     stage: deploy
+    before_script:
+        before_script:
+            # Configure SSH
+            - eval $(ssh-agent -s)
+            - chmod 400 "$TURNIERE_SSH_PRIVATE_KEY"
+            - ssh-add "$TURNIERE_SSH_PRIVATE_KEY"
+            - mkdir -p ~/.ssh
+            - chmod 700 ~/.ssh
     script:
         - make deploy
