@@ -8,11 +8,9 @@ services:
             - RAILS_ENV=production
             - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
             - POSTGRES_USERNAME=turniere
-            - POSTGRES_URL=database:5432
+            - POSTGRES_URL=postgresql://database/turniere
             - MAILGUN_API_KEY=${MAILGUN_API_KEY}
             - MAILGUN_DOMAIN=${MAILGUN_DOMAIN}
-        volumes:
-            - ./local/master.key:/app/config/master.key
         ports:
             - "${LOCAL_BACKEND_PORT}:3000"
         depends_on:
@@ -24,7 +22,7 @@ services:
         container_name: turniere-backend
         labels:
             - "traefik.enable=true"
-            - "traefik.http.routers.turniere-backend.rule=Host(`api.turniere.re`)"
+            - "traefik.http.routers.turniere-backend.rule=Host(`api.turnie.re`)"
             - "traefik.http.services.turniere-backend.loadbalancer.server.port=3000"
             - "traefik.http.routers.turniere-backend.entrypoints=websecure"
             - "traefik.http.routers.turniere-backend.tls.certresolver=lets-encr"
