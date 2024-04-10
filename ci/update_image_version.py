@@ -19,7 +19,7 @@ class UpdateInformationMissingError(Exception):
 
 
 try:
-    PRIVATE_TOKEN = environ["PROJECT_ACCESS_TOKEN"]
+    CI_JOB_TOKEN = environ["CI_JOB_TOKEN"]
     CI_COMMIT_BRANCH = environ["CI_COMMIT_BRANCH"]
     CI_PROJECT_ID = environ["CI_PROJECT_ID"]
 except KeyError as key_error:
@@ -62,7 +62,7 @@ def push_updated_config_files_to_gitlab() -> None:
             ]
 
     headers = {
-        "PRIVATE-TOKEN": PRIVATE_TOKEN,
+        "PRIVATE-TOKEN": CI_JOB_TOKEN,
     }
 
     requests.post(
