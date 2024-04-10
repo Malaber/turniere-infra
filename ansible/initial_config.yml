@@ -2,4 +2,5 @@
     tasks:
         -   include_tasks: tasks/configure_sudo.yml
         -   include_tasks: tasks/configure_ssh.yml
+        -   include_tasks: tasks/configure_dns.yml
         -   include_tasks: tasks/install_docker.yml
