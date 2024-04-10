@@ -40,5 +40,6 @@ deploy:
         - cp ci/ssh_config ~/.ssh/config
         - chmod 644 ~/.ssh/config
     script:
+        - env
         - make deploy
     resource_group: deploy
