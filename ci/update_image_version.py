@@ -65,11 +65,11 @@ def push_updated_config_files_to_gitlab() -> None:
         "PRIVATE-TOKEN": CI_JOB_TOKEN,
     }
 
-    requests.post(
+    print(requests.post(
         f"https://gitlab.com/api/v4/projects/{CI_PROJECT_ID}/repository/commits",
         headers=headers,
         files=files,
-    )
+    ).json())
 
 
 if __name__ == "__main__":
