@@ -26,5 +26,7 @@ deploy:
         - chmod 700 ~/.ssh
         - cp ci/known_hosts ~/.ssh/known_hosts
         - chmod 644 ~/.ssh/known_hosts
+        - cp ci/ssh_config ~/.ssh/config
+        - chmod 644 ~/.ssh/config
     script:
         - make deploy
