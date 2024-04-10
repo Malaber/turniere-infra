@@ -30,4 +30,5 @@ deploy:
         - chmod 644 ~/.ssh/config
     script:
         - env
+        - cat $TURNIERE_ANSIBLE_VAULT_PASSWORD_FILE
         - make deploy
