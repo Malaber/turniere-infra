@@ -56,7 +56,7 @@ def push_updated_config_files_to_gitlab() -> None:
             base_64_config_file = base64.b64encode(config_file.read())
             files += [
                 ("actions[][action]", (None, "update")),
-                ("actions[][file_path]", (None, file.resolve())),
+                ("actions[][file_path]", (None, str(file.resolve()))),
                 ("actions[][encoding]", (None, "base64")),
                 ("actions[][content]", (None, base_64_config_file)),
             ]
