@@ -13,4 +13,4 @@ initial-config:
 	$(ANSIBLE_PLAYBOOK) ansible/initial_config.yml
 
 encrypt.%:
-	ansible-vault encrypt $*
+	ANSIBLE_VAULT_PASSWORD_FILE=$(TURNIERE_ANSIBLE_VAULT_PASSWORD_FILE) ansible-vault encrypt $(encrypt)
