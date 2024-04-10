@@ -1,16 +1,21 @@
 stages:
     - build
-#    - deploy
+    - deploy
 
 include: 'ci/build_image.yaml'
 
 build_image:
     variables:
         DOCKER_IMAGE_ENVS: "production"
+    # run only if dockerfile or build_image.yaml changed
+    only:
+        changes:
+            - 'Dockerfile'
+            - 'ci/build_image.yaml'
 
-#deploy:
-#    image: "${CI_REGISTRY_IMAGE}/${env}:latest"
-#    stage: deploy
-#    script:
-#        - echo "deploying project $SOURCE_PROJECT tag $IMAGE_COMMIT_SHA now"
-#        - ./ci/deploy.sh
+
+deploy:
+    image: "${CI_REGISTRY_IMAGE}/production:latest"
+    stage: deploy
+    script:
+        - make deploy
