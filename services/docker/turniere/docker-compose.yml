@@ -1,7 +1,7 @@
 ---
 services:
     backend:
-        image: registry.gitlab.com/turniere/turniere-backend/production/commits:265e64762964a2ec683e85eda1ca9b3c1f7e3ffa
+        image: registry.gitlab.com/turniere/turniere-backend/production/commits:0695fba0c4a8425fb81c707d0f8d70c5f57b05ea
         restart: unless-stopped
         environment:
             - RAILS_MASTER_KEY=${RAILS_MASTER_KEY}
