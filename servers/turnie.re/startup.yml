@@ -1,7 +1,0 @@
-services:
-    traefik:
-        - traefik
-    turniere:
-        - backend
-        - frontend
-        - database
