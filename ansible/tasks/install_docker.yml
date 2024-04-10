@@ -47,9 +47,3 @@
         - containerd.io
         - docker-buildx-plugin
         - docker-compose-plugin
-
--   name: Docker login to turniere registry
-    become: yes
-    shell: docker login registry.gitlab.com -u turniere-read -p REDACTED # Deploy token is read registry only, therefore no security risk
-    args:
-        executable: /bin/bash
