@@ -28,7 +28,7 @@ services:
             - "traefik.http.routers.turniere-backend.tls.certresolver=lets-encr"
 
     frontend:
-        image: registry.gitlab.com/turniere/turniere-frontend/production:latest
+        image: registry.gitlab.com/turniere/turniere-frontend/production/commits:6d136d65d7fb9cfe6853e02447d6272f71aac601
         restart: unless-stopped
         environment:
             - TURNIERE_API_URL=${TURNIERE_API_URL}
