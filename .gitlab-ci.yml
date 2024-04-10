@@ -9,10 +9,11 @@ build_image:
     variables:
         DOCKER_IMAGE_ENVS: "production"
     # run only if dockerfile or build_image.yaml changed
-    only:
-        changes:
-            - 'Dockerfile'
-            - 'ci/build_image.yaml'
+    rules:
+        -   if: $CI_PIPELINE_SOURCE == "push"
+            changes:
+                - Dockerfile
+                - ci/build_image.yaml
     resource_group: build_image
 
 update_image_version:
