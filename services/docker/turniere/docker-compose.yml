@@ -1,7 +1,7 @@
 ---
 services:
     backend:
-        image: registry.gitlab.com/turniere/turniere-backend/production/commits:0695fba0c4a8425fb81c707d0f8d70c5f57b05ea
+        image: registry.gitlab.com/turniere/turniere-backend/production/commits:${FRONTEND_CONTAINER_VERSION}
         restart: unless-stopped
         environment:
             - RAILS_MASTER_KEY=${RAILS_MASTER_KEY}
@@ -28,7 +28,7 @@ services:
             - "traefik.http.routers.turniere-backend.tls.certresolver=lets-encr"
 
     frontend:
-        image: registry.gitlab.com/turniere/turniere-frontend/production/commits:6d136d65d7fb9cfe6853e02447d6272f71aac601
+        image: registry.gitlab.com/turniere/turniere-frontend/production/commits:${FRONTEND_CONTAINER_VERSION}
         restart: unless-stopped
         environment:
             - TURNIERE_API_URL=${TURNIERE_API_URL}
