@@ -25,5 +25,7 @@ deploy:
             - ssh-add "$TURNIERE_SSH_PRIVATE_KEY"
             - mkdir -p ~/.ssh
             - chmod 700 ~/.ssh
+            - cp ci/known_hosts ~/.ssh/known_hosts
+            - chmod 644 ~/.ssh/known_hosts
     script:
         - make deploy
