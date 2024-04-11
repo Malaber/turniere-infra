@@ -12,7 +12,7 @@ build_image:
         - |
             [ -z "$DOCKER_IMAGE_ENVS" ] && DOCKER_IMAGE_ENVS="production development test"
             for env in $DOCKER_IMAGE_ENVS; do
-                docker buildx build --platform linux/arm64/v8,linux/amd64
+                docker buildx build --platform linux/arm64/v8,linux/amd64 \
                 --file "${CI_PROJECT_DIR}/docker/${env}/Dockerfile" \
                 --push --tag "${CI_REGISTRY_IMAGE}/${env}:latest" \
                 --build-arg base_commit="$CI_COMMIT_SHA" \
