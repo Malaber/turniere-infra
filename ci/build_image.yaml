@@ -1,7 +1,7 @@
 ---
 
 build_image:
-    image: docker:stable
+    image: docker:dind
     stage: build
     services:
         - docker:dind
