@@ -6,7 +6,7 @@ import requests
 from dotenv import set_key
 
 CONFIG_FILES = [
-    Path("servers/turnie.re/turniere/config.env"),
+    Path("servers/host001.turnie.re/turniere/config.env"),
 ]
 
 
