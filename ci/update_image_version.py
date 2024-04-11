@@ -74,7 +74,7 @@ def push_updated_config_files_to_gitlab() -> None:
         repo.git.add(file)
 
     # create commit
-    repo.index.commit(f"Update {UPDATE_TARGET} to {UPDATE_COMMIT_SHA}")
+    repo.index.commit(f"Update {UPDATE_TARGET} to {UPDATE_COMMIT_SHA} \n\n[ci skip]")
 
     # push to gitlab
     os.chmod(GIT_SSH_KEY, 0o600)
