@@ -9,7 +9,6 @@ build_image:
         DOCKER_DRIVER: overlay2
     script:
         - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" registry.gitlab.com
-        - docker buildx create --use
         - |
             [ -z "$DOCKER_IMAGE_ENVS" ] && DOCKER_IMAGE_ENVS="production development test"
             for env in $DOCKER_IMAGE_ENVS; do
