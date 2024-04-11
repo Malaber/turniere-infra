@@ -39,7 +39,7 @@ def update_config_files() -> None:
     Updates the config files with the new version.
     """
     for file in CONFIG_FILES:
-        set_key(dotenv_path=file, key_to_set=UPDATE_TARGET, value_to_set=UPDATE_COMMIT_SHA)
+        set_key(dotenv_path=file, key_to_set=f"{UPDATE_TARGET}_CONTAINER_VERSION", value_to_set=UPDATE_COMMIT_SHA)
 
 
 def push_updated_config_files_to_gitlab() -> None:
