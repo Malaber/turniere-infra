@@ -38,8 +38,16 @@ def update_config_files() -> None:
     """
     Updates the config files with the new version.
     """
+    key = f"{UPDATE_TARGET}_CONTAINER_VERSION"
+
+    # convert to uppercase
+    key = key.upper()
+
+    # convert everything that is not A-Z or 0-9 to _
+    key = "".join([c if c.isalnum() and c.isascii() else "_" for c in key])
+
     for file in CONFIG_FILES:
-        set_key(dotenv_path=file, key_to_set=f"{UPDATE_TARGET}_CONTAINER_VERSION", value_to_set=UPDATE_COMMIT_SHA)
+        set_key(dotenv_path=file, key_to_set=key, value_to_set=UPDATE_COMMIT_SHA)
 
 
 def push_updated_config_files_to_gitlab() -> None:
