@@ -3,6 +3,10 @@
     tasks:
         -  include_tasks: tasks/deploy_traefik.yml
 
+-   hosts: onsite
+    tasks:
+        -   include_tasks: tasks/build_turniere.yml
+
 -   hosts: all
     tasks:
         -   include_tasks: tasks/deploy_turniere.yml

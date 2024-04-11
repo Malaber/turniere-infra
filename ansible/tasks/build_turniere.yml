@@ -6,20 +6,6 @@
         groups: docker
         append: yes
 
--   name: Clone turniere repositories using https
-    become: true
-    become_user: dschaedler
-    git:
-        repo: "https://gitlab.com/turniere/turniere-{{ item }}.git"
-        dest: "/home/dschaedler/turniere-{{ item }}"
-        version: "master"
-        force: yes
-        accept_hostkey: yes
-    loop:
-        - backend
-        - frontend
-        - match
-
 -   name: Get versions file # versions file is located in config.env file in ergebnisse.fritz.box
     become: true
     become_user: dschaedler
@@ -32,6 +18,20 @@
     become_user: dschaedler
     shell: cat /home/dschaedler/config.env
     register: env_file
+
+-   name: Clone turniere repositories using https
+    become: true
+    become_user: dschaedler
+    git:
+        repo: "https://gitlab.com/turniere/turniere-{{ item }}.git"
+        dest: "/home/dschaedler/turniere-{{ item }}"
+        version: "{{ env_file.stdout_lines[item.line].split('=')[1].split('_')[1] }}"
+        force: yes
+        accept_hostkey: yes
+    loop:
+        - backend
+        - frontend
+        - match
 
 -   name: Build Docker image and push
     become: true
