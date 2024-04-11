@@ -1,9 +1,9 @@
-import base64
+import os
 from os import environ
 from pathlib import Path
 
-import requests
 from dotenv import set_key
+from git import Repo
 
 CONFIG_FILES = [
     Path("servers/host001.turnie.re/turniere/config.env"),
@@ -19,7 +19,9 @@ class UpdateInformationMissingError(Exception):
 
 
 try:
-    CI_JOB_TOKEN = environ["CI_JOB_TOKEN"]
+    GIT_USER_NAME = environ["GIT_USER_NAME"]
+    GIT_USER_EMAIL = environ["GIT_USER_EMAIL"]
+    GIT_SSH_KEY = environ["TURNIERE_AT_GITLAB_SSH_PRIVATE_KEY"]
     CI_COMMIT_BRANCH = environ["CI_COMMIT_BRANCH"]
     CI_PROJECT_ID = environ["CI_PROJECT_ID"]
 except KeyError as key_error:
@@ -45,31 +47,28 @@ def push_updated_config_files_to_gitlab() -> None:
     Pushes the current history file and history additions file contents to gitlab.
     """
 
-    files = [
-        ("branch", (None, CI_COMMIT_BRANCH)),
-        ("commit_message", (None, "Update Backend Version\n")),
-        ("start_branch", (None, CI_COMMIT_BRANCH)),
-    ]
+    # Initialize the repository
+    repo = Repo('.')
 
     for file in CONFIG_FILES:
-        with open(file, "rb") as config_file:
-            base_64_config_file = base64.b64encode(config_file.read())
-            files += [
-                ("actions[][action]", (None, "update")),
-                ("actions[][file_path]", (None, str(file.resolve()))),
-                ("actions[][encoding]", (None, "base64")),
-                ("actions[][content]", (None, base_64_config_file)),
-            ]
+        # Display git diff
+        print(repo.git.diff(file))
+        # add file to git commit
+        repo.git.add(file)
 
-    headers = {
-        "PRIVATE-TOKEN": CI_JOB_TOKEN,
-    }
+    # setup git
+    repo.git.remote("set-url", "origin", f"git@gitlab.com:{CI_PROJECT_ID}.git")
+    repo.config_writer().set_value("name", "name", GIT_USER_NAME).release()
+    repo.config_writer().set_value("name", "email", GIT_USER_EMAIL).release()
 
-    print(requests.post(
-        f"https://gitlab.com/api/v4/projects/{CI_PROJECT_ID}/repository/commits",
-        headers=headers,
-        files=files,
-    ).json())
+    # create commit
+    repo.index.commit(f"Update {UPDATE_TARGET} to {UPDATE_COMMIT_SHA}")
+
+    # push to gitlab
+    os.chmod(GIT_SSH_KEY, 0o600)
+    git_ssh_command = f"ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o IdentityFile={GIT_SSH_KEY}"
+    with repo.git.custom_environment(GIT_SSH_COMMAND=git_ssh_command):
+        repo.git.push("origin", CI_COMMIT_BRANCH)
 
 
 if __name__ == "__main__":
