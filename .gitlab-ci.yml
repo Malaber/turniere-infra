@@ -22,9 +22,9 @@ update_image_version:
     script:
         - python ci/update_image_version.py
     resource_group: update_image_version
-    # run only if triggered by parent pipeline
+    # run only if triggered by parent pipeline and on master branch
     rules:
-        - if: $CI_PIPELINE_SOURCE == "pipeline"
+        - if: $CI_PIPELINE_SOURCE == "pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 deploy:
     image: "${CI_REGISTRY_IMAGE}/production:latest"
