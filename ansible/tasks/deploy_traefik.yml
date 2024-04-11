@@ -4,7 +4,7 @@
     group:
         name: traefik
         state: present
--   name: Create turniere user
+-   name: Create traefik user
     become: yes
     user:
         name: traefik

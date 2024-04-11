@@ -18,7 +18,7 @@ services:
         networks:
             - infra
             - match
-            - traefik_traefik
+            - traefik
         container_name: turniere-backend
         labels:
             - "traefik.enable=true"
@@ -37,7 +37,7 @@ services:
         depends_on:
             - backend
         networks:
-            - traefik_traefik
+            - traefik
         labels:
             - "traefik.enable=true"
             - "traefik.http.routers.turniere-frontend.rule=Host(`turnie.re`)"
@@ -66,5 +66,5 @@ networks:
         driver: bridge
     match:
         driver: bridge
-    traefik_traefik:
-        external: true
+    traefik:
+        driver: bridge
