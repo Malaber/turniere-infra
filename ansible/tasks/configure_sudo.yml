@@ -1,7 +1,14 @@
--   become: yes
+-   name: Allow sudo without password
+    become: yes
     lineinfile:
         path: /etc/sudoers
         state: present
         regexp: '^%sudo	ALL='
         line: '%sudo ALL=(ALL:ALL) NOPASSWD: ALL'
         validate: '/usr/sbin/visudo -cf %s'
+# install acl package to allow setfacl command (needed to become non root user) https://github.com/georchestra/ansible/issues/55#issuecomment-651043423
+-   name: Install acl package
+    become: yes
+    apt:
+        name: acl
+        state: present
