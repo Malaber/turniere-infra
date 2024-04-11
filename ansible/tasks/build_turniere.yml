@@ -23,15 +23,18 @@
     become: true
     become_user: dschaedler
     git:
-        repo: "https://gitlab.com/turniere/turniere-{{ item }}.git"
-        dest: "/home/dschaedler/turniere-{{ item }}"
-        version: "{{ env_file.stdout_lines[item.line].split('=')[1].split('_')[1] }}"
+        repo: "https://gitlab.com/turniere/turniere-{{ item.repo }}.git"
+        dest: "/home/dschaedler/turniere-{{ item.repo }}"
+        version: "{{ env_file.stdout_lines[item.line].split('=arm_')[1] }}"
         force: yes
         accept_hostkey: yes
     loop:
-        - backend
-        - frontend
-        - match
+        -   repo: backend
+            line: 0
+        -   repo: frontend
+            line: 1
+        -   repo: match
+            line: 2
 
 -   name: Build Docker image and push
     become: true
