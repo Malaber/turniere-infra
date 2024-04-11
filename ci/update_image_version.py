@@ -49,6 +49,9 @@ def push_updated_config_files_to_gitlab() -> None:
 
     # Initialize the repository
     repo = Repo('.')
+    repo.git.checkout(CI_COMMIT_BRANCH)
+
+    update_config_files()
 
     for file in CONFIG_FILES:
         # Display git diff
@@ -72,5 +75,4 @@ def push_updated_config_files_to_gitlab() -> None:
 
 
 if __name__ == "__main__":
-    update_config_files()
     push_updated_config_files_to_gitlab()
