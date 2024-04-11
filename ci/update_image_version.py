@@ -19,8 +19,8 @@ class UpdateInformationMissingError(Exception):
 
 
 try:
-    GIT_USER_NAME = environ["GITLAB_USER_EMAIL"]
-    GIT_USER_EMAIL = environ["GITLAB_USER_NAME"]
+    GIT_USER_NAME = environ["TURNIERE_AT_GITLAB_USER_NAME"]
+    GIT_USER_EMAIL = environ["TURNIERE_AT_GITLAB_EMAIL"]
     GIT_SSH_KEY = environ["TURNIERE_AT_GITLAB_SSH_PRIVATE_KEY"]
     CI_COMMIT_BRANCH = environ["CI_COMMIT_BRANCH"]
     CI_PROJECT_PATH = environ["CI_PROJECT_PATH"]
