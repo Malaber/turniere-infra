@@ -23,7 +23,7 @@ try:
     GIT_USER_EMAIL = environ["GITLAB_USER_NAME"]
     GIT_SSH_KEY = environ["TURNIERE_AT_GITLAB_SSH_PRIVATE_KEY"]
     CI_COMMIT_BRANCH = environ["CI_COMMIT_BRANCH"]
-    CI_PROJECT_ID = environ["CI_PROJECT_ID"]
+    CI_PROJECT_PATH = environ["CI_PROJECT_PATH"]
 except KeyError as key_error:
     raise CommitInformationMissingError from key_error
 
@@ -57,7 +57,7 @@ def push_updated_config_files_to_gitlab() -> None:
         repo.git.add(file)
 
     # setup git
-    repo.git.remote("set-url", "origin", f"git@gitlab.com:{CI_PROJECT_ID}.git")
+    repo.git.remote("set-url", "origin", f"git@gitlab.com:{CI_PROJECT_PATH}.git")
     repo.config_writer().set_value("name", "name", GIT_USER_NAME).release()
     repo.config_writer().set_value("name", "email", GIT_USER_EMAIL).release()
 
