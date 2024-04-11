@@ -7,6 +7,7 @@
 make initial-config.root
 ```
 This will lock out root, therefore future runs should be done using `make initial-config`.
+
 3. Deploy project files:
 ```bash
 make deploy-applications
