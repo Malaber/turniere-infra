@@ -1,7 +1,7 @@
 # Turnie.re Infrastructure as Code
 
 ## Preparing a server
-1. Create a new server with Ubuntu 22.04
+1. Create a new server with Debian 12
 2. Setup the server:
 ```bash
 make initial-config.root
