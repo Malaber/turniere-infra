@@ -39,6 +39,12 @@
 -   name: Combine env files
     become: yes
     command: bash -c '/usr/bin/cat /srv/docker/turniere/*.env > /srv/docker/turniere/.env'
+-   name: Pull turniere images
+    become: yes
+    become_user: turniere
+    command: docker compose -f /srv/docker/turniere/docker-compose.yml pull
+    args:
+        chdir: /srv/docker/turniere
 -   name: Start turniere
     become: yes
     become_user: turniere
