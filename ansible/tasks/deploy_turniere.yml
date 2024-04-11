@@ -42,7 +42,7 @@
 -   name: Pull turniere images
     become: yes
     become_user: turniere
-    command: docker compose -f /srv/docker/turniere/docker-compose.yml pull
+    command: docker compose -f /srv/docker/turniere/docker-compose.yml pull || true
     args:
         chdir: /srv/docker/turniere
 -   name: Start turniere

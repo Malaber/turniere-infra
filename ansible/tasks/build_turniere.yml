@@ -37,14 +37,17 @@
     become: true
     become_user: dschaedler
     args:
-        chdir: "/home/dschaedler/turniere-{{ item }}"
+        chdir: "/home/dschaedler/turniere-{{ item.repo }}"
     command: > # tag the image with arm_ and the commit sha from env file
         docker build \
-        --file "/home/dschaedler/turniere-{{ item }}/docker/production/Dockerfile" \ 
-        --tag "registry.gitlab.com/turniere/turniere-backend/production/commits:arm_{{ env_file.stdout_lines[0].split('=')[1] }}" \
+        --file "/home/dschaedler/turniere-{{ item.repo }}/docker/production/Dockerfile" \ 
+        --tag "registry.gitlab.com/turniere/turniere-{{ item.repo }}/production/commits:{{ env_file.stdout_lines[item.line].split('=')[1] }}" \
         --build-arg base_commit="NONE" \
         .
     loop:
-        - backend
-        - frontend
-        - match
+        - repo: backend
+          line: 0
+        - repo: frontend
+          line: 1
+        - repo: match
+          line: 2

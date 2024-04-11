@@ -1,12 +1,8 @@
 ---
-#-   hosts: hetzner
-#    tasks:
-#        -  include_tasks: tasks/deploy_traefik.yml
-
--   hosts: onsite
+-   hosts: hetzner
     tasks:
-        -   include_tasks: tasks/build_turniere.yml
+        -  include_tasks: tasks/deploy_traefik.yml
 
-#-   hosts: all
-#    tasks:
-#        -   include_tasks: tasks/deploy_turniere.yml
+-   hosts: all
+    tasks:
+        -   include_tasks: tasks/deploy_turniere.yml
