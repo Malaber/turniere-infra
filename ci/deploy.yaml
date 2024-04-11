@@ -9,7 +9,7 @@ trigger_deployment:
         - when: manual
           allow_failure: true
     variables:
-        UPDATE_TARGET: $CI_PROJECT_NAME
+        UPDATE_TARGET: $CI_PROJECT_PATH_SLUG
         UPDATE_VERSION: $CI_COMMIT_SHA
     trigger:
         project: turniere/turniere-infra
