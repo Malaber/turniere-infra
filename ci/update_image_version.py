@@ -19,8 +19,8 @@ class UpdateInformationMissingError(Exception):
 
 
 try:
-    GIT_USER_NAME = environ["TURNIERE_AT_GITLAB_USER_NAME"]
-    GIT_USER_EMAIL = environ["TURNIERE_AT_GITLAB_EMAIL"]
+    GIT_USER_NAME = environ["GITLAB_USER_EMAIL"]
+    GIT_USER_EMAIL = environ["GITLAB_USER_NAME"]
     GIT_SSH_KEY = environ["TURNIERE_AT_GITLAB_SSH_PRIVATE_KEY"]
     CI_COMMIT_BRANCH = environ["CI_COMMIT_BRANCH"]
     CI_PROJECT_PATH = environ["CI_PROJECT_PATH"]
@@ -51,6 +51,12 @@ def push_updated_config_files_to_gitlab() -> None:
     repo = Repo('.')
     repo.git.checkout(CI_COMMIT_BRANCH)
 
+    # setup git
+    repo.git.remote("set-url", "origin", f"git@gitlab.com:{CI_PROJECT_PATH}.git")
+
+    repo.config_writer().set_value("user", "name", GIT_USER_NAME).release()
+    repo.config_writer().set_value("user", "email", GIT_USER_EMAIL).release()
+
     update_config_files()
 
     for file in CONFIG_FILES:
@@ -58,11 +64,6 @@ def push_updated_config_files_to_gitlab() -> None:
         print(repo.git.diff(file))
         # add file to git commit
         repo.git.add(file)
-
-    # setup git
-    repo.git.remote("set-url", "origin", f"git@gitlab.com:{CI_PROJECT_PATH}.git")
-    repo.config_writer().set_value("name", "name", GIT_USER_NAME).release()
-    repo.config_writer().set_value("name", "email", GIT_USER_EMAIL).release()
 
     # create commit
     repo.index.commit(f"Update {UPDATE_TARGET} to {UPDATE_COMMIT_SHA}")
