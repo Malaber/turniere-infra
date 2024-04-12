@@ -15,5 +15,5 @@ services:
             - traefik
 
 networks:
-    traefik:
-        driver: bridge
+    turniere_traefik:
+        external: true
