@@ -1,6 +1,6 @@
 ---
 -   name: Dump postgres from postgres docker container
-    command: bash -c 'docker exec -t turniere-database pg_dumpall -c -U turniere > dump_turniere.sql'
+    command: bash -c 'docker exec -t turniere-database pg_dump --clean -U turniere turniere > dump_turniere.sql'
     become: yes
     become_user: dschaedler
     args:

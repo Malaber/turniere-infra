@@ -7,7 +7,7 @@
     become_user: dschaedler
 
 -   name: Restore postgres from dump
-    command: bash -c 'docker exec -i turniere-database psql -U turniere < /home/dschaedler/dump_turniere.sql'
+    command: bash -c 'docker exec -i turniere-database psql -U turniere -d turniere < /home/dschaedler/dump_turniere.sql'
     become: yes
     become_user: dschaedler
 
