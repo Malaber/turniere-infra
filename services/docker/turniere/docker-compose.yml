@@ -67,7 +67,7 @@ services:
         ports:
             - "${LOCAL_MATCH_PORT}:7070"
         volumes:
-            - ./match_config.yaml:/app/match_config.yaml
+            - ./match_config.yaml:/app/config.yaml
 
 networks:
     infra:
