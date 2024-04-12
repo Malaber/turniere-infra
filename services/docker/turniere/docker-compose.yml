@@ -60,9 +60,14 @@ services:
             - infra
         container_name: turniere-database
 
-#    match:
-#        image: registry.gitlab.com/turniere/turniere-match:latest
-#        container_name: turniere-match
+    match:
+        image: registry.gitlab.com/turniere/turniere-frontend/production/commits:${TURNIERE_MATCH_CONTAINER_VERSION}
+        restart: unless-stopped
+        container_name: turniere-match
+        ports:
+            - "${LOCAL_MATCH_PORT}:7070"
+        volumes:
+            - ./match_config.yaml:/app/match_config.yaml
 
 networks:
     infra:

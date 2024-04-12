@@ -39,6 +39,14 @@
 -   name: Combine env files
     become: yes
     command: bash -c '/usr/bin/cat /srv/docker/turniere/*.env > /srv/docker/turniere/.env'
+-   name: Copy match_config
+    become: yes
+    copy:
+        src: ../../servers/{{inventory_hostname}}/turniere/match_config.yaml
+        dest: /srv/docker/turniere/match_config.yaml
+        owner: turniere
+        group: turniere
+        mode: '0600'
 -   name: Pull turniere images
     become: yes
     become_user: turniere
