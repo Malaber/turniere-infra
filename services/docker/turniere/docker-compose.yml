@@ -44,6 +44,7 @@ services:
             - "traefik.http.services.turniere-frontend.loadbalancer.server.port=80"
             - "traefik.http.routers.turniere-frontend.entrypoints=websecure"
             - "traefik.http.routers.turniere-frontend.tls.certresolver=lets-encr"
+        container_name: turniere-frontend
 
     database:
         image: postgres:16-alpine
@@ -57,9 +58,11 @@ services:
             - "127.0.0.1:5432:5432"
         networks:
             - infra
+        container_name: turniere-database
 
 #    match:
 #        image: registry.gitlab.com/turniere/turniere-match:latest
+#        container_name: turniere-match
 
 networks:
     infra:
