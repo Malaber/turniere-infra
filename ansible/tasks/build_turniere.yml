@@ -25,7 +25,7 @@
     git:
         repo: "https://gitlab.com/turniere/turniere-{{ item.repo }}.git"
         dest: "/home/dschaedler/turniere-{{ item.repo }}"
-        version: "{{ env_file.stdout_lines[item.line].split('=arm_')[1] }}"
+        version: "master"
         force: yes
         accept_hostkey: yes
     loop:
@@ -36,7 +36,7 @@
         -   repo: match
             line: 2
 
--   name: Build Docker image and push
+-   name: Build Docker image
     become: true
     become_user: dschaedler
     args:
