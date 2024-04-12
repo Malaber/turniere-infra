@@ -1,0 +1,28 @@
+---
+-   name: Create redirect group
+    become: yes
+    group:
+        name: redirect
+        state: present
+-   name: Create redirect user
+    become: yes
+    user:
+        name: redirect
+        state: present
+        shell: /bin/bash
+        createhome: no
+        groups: "docker, redirect"
+-   name: Copy application files to server
+    become: yes
+    copy:
+        src: ../../services/docker/redirect
+        dest: /srv/docker/
+        owner: redirect
+        group: redirect
+        mode: '0755'
+-   name: Start redirect
+    become: yes
+    become_user: redirect
+    command: docker compose -f /srv/docker/redirect/docker-compose.yml up --force-recreate -d
+    args:
+        chdir: /srv/docker/redirect

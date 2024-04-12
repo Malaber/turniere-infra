@@ -1,0 +1,20 @@
+---
+services:
+    redirect:
+        image: nginx:1-bookworm
+        restart: unless-stopped
+        networks:
+            - turniere_traefik
+        volumes:
+            - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+        labels:
+            - "traefik.enable=true"
+            - "traefik.http.routers.bpwstr-redirect.rule=Host(`qr.bpwstr.de`)"
+            - "traefik.http.services.bpwstr-redirect.loadbalancer.server.port=80"
+            - "traefik.http.routers.bpwstr-redirect.entrypoints=websecure"
+            - "traefik.http.routers.bpwstr-redirect.tls.certresolver=lets-encr"
+        container_name: bpwstr-redirect
+
+networks:
+    turniere_traefik:
+        external: true
