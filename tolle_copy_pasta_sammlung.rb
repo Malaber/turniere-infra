@@ -19,3 +19,4 @@ sco.points =
 sco.save!
 
 # push db
+make dumptruck
