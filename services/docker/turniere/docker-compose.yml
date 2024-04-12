@@ -33,7 +33,7 @@ services:
         environment:
             - TURNIERE_API_URL=${TURNIERE_API_URL}
         ports:
-            - "${LOCAL_FRONTEND_PORT}:3000"
+            - "${LOCAL_FRONTEND_PORT}:80"
         depends_on:
             - backend
         networks:
