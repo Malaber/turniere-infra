@@ -18,3 +18,6 @@ dump_local_postgres_and_push_to_remote:
 
 encrypt.%:
 	ANSIBLE_VAULT_PASSWORD_FILE=$(TURNIERE_ANSIBLE_VAULT_PASSWORD_FILE) ansible-vault encrypt $(encrypt)
+
+tunnel_to_db:
+	ssh -L 5432:localhost:5432 ergebnisse.fritz.box
