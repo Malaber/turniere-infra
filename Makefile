@@ -20,4 +20,4 @@ encrypt.%:
 	ANSIBLE_VAULT_PASSWORD_FILE=$(TURNIERE_ANSIBLE_VAULT_PASSWORD_FILE) ansible-vault encrypt $(encrypt)
 
 tunnel_to_db:
-	ssh -L 5432:localhost:5432 ergebnisse.fritz.box
+	ssh -L 5432:localhost:5432 dschaedler@ergebnisse.fritz.box
