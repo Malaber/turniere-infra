@@ -62,7 +62,7 @@ services:
 
     match:
         image: registry.gitlab.com/turniere/turniere-frontend/production/commits:${TURNIERE_MATCH_CONTAINER_VERSION}
-        restart: unless-stopped
+        restart: on-failure
         container_name: turniere-match
         ports:
             - "${LOCAL_MATCH_PORT}:7070"
