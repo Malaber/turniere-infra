@@ -1,5 +1,6 @@
 # Turnier löschen:
-# make rails-shell
+# in backend:
+bundle exec rails console
 t = Tournament.find_by id: 1
 t = Tournament.all.last
 
