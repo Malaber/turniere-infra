@@ -12,5 +12,9 @@ initial-config.root:
 initial-config:
 	$(ANSIBLE_PLAYBOOK) ansible/initial_config.yml
 
+dumptruck: dump_local_postgres_and_push_to_remote
+dump_local_postgres_and_push_to_remote:
+	$(ANSIBLE_PLAYBOOK) ansible/dump_local_postgres_and_push_to_remote.yml
+
 encrypt.%:
 	ANSIBLE_VAULT_PASSWORD_FILE=$(TURNIERE_ANSIBLE_VAULT_PASSWORD_FILE) ansible-vault encrypt $(encrypt)

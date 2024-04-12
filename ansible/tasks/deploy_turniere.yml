@@ -45,9 +45,4 @@
     command: bash -c 'docker compose -f /srv/docker/turniere/docker-compose.yml pull || true'
     args:
         chdir: /srv/docker/turniere
--   name: Start turniere
-    become: yes
-    become_user: turniere
-    command: docker compose -f /srv/docker/turniere/docker-compose.yml up --force-recreate -d
-    args:
-        chdir: /srv/docker/turniere
+-   include_tasks: compose_start_turniere.yml

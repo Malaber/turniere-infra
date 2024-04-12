@@ -1,0 +1,19 @@
+---
+-   name: Dump postgres from postgres docker container
+    command: bash -c 'docker exec -t turniere-database pg_dumpall -c -U turniere > dump_turniere.sql'
+    become: yes
+    become_user: dschaedler
+    args:
+        chdir: /home/dschaedler
+
+-   name: Copy dump to local machine
+    fetch:
+        src: /home/dschaedler/dump_turniere.sql
+        dest: ../db_dump/
+    become: yes
+    become_user: dschaedler
+
+-   name: Remove dump from server
+    command: rm /home/dschaedler/dump_turniere.sql
+    become: yes
+    become_user: dschaedler

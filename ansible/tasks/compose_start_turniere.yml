@@ -1,0 +1,7 @@
+---
+-   name: (Re)start turniere
+    become: yes
+    become_user: turniere
+    command: docker compose -f /srv/docker/turniere/docker-compose.yml up --force-recreate -d
+    args:
+        chdir: /srv/docker/turniere

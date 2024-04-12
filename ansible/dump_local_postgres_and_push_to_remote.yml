@@ -1,0 +1,8 @@
+---
+-   hosts: onsite
+    tasks:
+        -  include_tasks: tasks/dump_postgres.yml
+
+-   hosts: hetzner
+    tasks:
+        -   include_tasks: tasks/push_postgres_dump.yml
