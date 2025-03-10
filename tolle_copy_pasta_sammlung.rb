@@ -5,7 +5,7 @@ t = Tournament.find_by id: 1
 t = Tournament.all.last
 
 
-# alle tabellen sequenzen auf max +1 reseten
+# alle tabellen sequenzen auf max +1 reseten; Falls es einfällt gerne ergänzen warum das gemacht wird
 ActiveRecord::Base.connection.tables.each do |t|
   ActiveRecord::Base.connection.reset_pk_sequence!(t)
 end
