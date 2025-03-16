@@ -7,6 +7,6 @@
             app_src: ../../services/docker/turniere_beta
             app_dest: /srv/docker/turniere_beta
             env_files:
-                - { src: ../../servers/{{ inventory_hostname }}/turniere_beta/config.env, dest: /srv/docker/turniere_beta/config.env }
-                - { src: ../../servers/{{ inventory_hostname }}/turniere_beta/secret.env, dest: /srv/docker/turniere_beta/secret.env }
+                - { src: "../../servers/{{ inventory_hostname }}/turniere_beta/config.env", dest: "/srv/docker/turniere_beta/config.env" }
+                - { src: "../../servers/{{ inventory_hostname }}/turniere_beta/secret.env", dest: "/srv/docker/turniere_beta/secret.env" }
         include_tasks: `ansible/tasks/deploy_turniere.yml`
