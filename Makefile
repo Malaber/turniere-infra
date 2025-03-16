@@ -2,7 +2,7 @@ INVENTORY_FILE = -i ansible/inventory
 TURNIERE_ANSIBLE_VAULT_PASSWORD_FILE ?= ~/.turniere_ansible_vault_password_file
 ANSIBLE_VAULT_PASSWORD_FILE_OPTION := --vault-password-file $(TURNIERE_ANSIBLE_VAULT_PASSWORD_FILE)
 
-ANSIBLE_PLAYBOOK = ansible-playbook -vvv $(INVENTORY_FILE) $(ANSIBLE_VAULT_PASSWORD_FILE_OPTION)
+ANSIBLE_PLAYBOOK = ansible-playbook $(INVENTORY_FILE) $(ANSIBLE_VAULT_PASSWORD_FILE_OPTION)
 deploy:
 	$(ANSIBLE_PLAYBOOK) -u dschaedler ansible/deploy_applications.yml
 
