@@ -17,7 +17,7 @@ providers:
     docker:
         exposedByDefault: false
         endpoint: "unix:///var/run/docker.sock"
-        network: turniere_traefik
+        network: traefik_traefik
 
 api:
     dashboard: true

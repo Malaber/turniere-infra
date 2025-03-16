@@ -12,10 +12,8 @@ services:
             - /srv/docker/traefik/acme.json:/acme.json
         container_name: "traefik"
         networks:
-            - turniere_traefik
+            - traefik
 
 networks:
-    turniere_traefik:
-        external: true
-    turniere-beta_traefik:
-        external: true
+    traefik:
+        driver: bridge
