@@ -2,9 +2,9 @@
 -   name: Deploy turniere-beta
     vars:
         environment_name: turniere-beta
-        app_src: ../../services/docker/turniere_beta
-        app_dest: /srv/docker/turniere_beta
+        app_src: ../../services/docker/turniere-beta
+        app_dest: /srv/docker/turniere-beta
         env_files:
-            - { src: "../../servers/{{ inventory_hostname }}/turniere_beta/config.env", dest: "/srv/docker/turniere_beta/config.env" }
-            - { src: "../../servers/{{ inventory_hostname }}/turniere_beta/secret.env", dest: "/srv/docker/turniere_beta/secret.env" }
+            - { src: "../../servers/{{ inventory_hostname }}/turniere-beta/config.env", dest: "/srv/docker/turniere-beta/config.env" }
+            - { src: "../../servers/{{ inventory_hostname }}/turniere-beta/secret.env", dest: "/srv/docker/turniere-beta/secret.env" }
     include_tasks: tasks/deploy_turniere_parametrized.yml
