@@ -7,4 +7,4 @@
         env_files:
             - { src: "../../servers/{{ inventory_hostname }}/turniere/config.env", dest: "/srv/docker/turniere/config.env" }
             - { src: "../../servers/{{ inventory_hostname }}/turniere/secret.env", dest: "/srv/docker/turniere/secret.env" }
-    include_tasks: ansible/tasks/deploy_turniere.yml
+    include_tasks: tasks/deploy_turniere.yml
