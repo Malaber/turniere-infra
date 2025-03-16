@@ -57,4 +57,4 @@
     args:
         chdir: "{{ app_dest }}"
 
--   include_tasks: compose_start_turniere.yml
+-   include_tasks: compose_start_turniere_parametrized.yml
