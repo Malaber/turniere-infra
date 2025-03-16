@@ -17,3 +17,5 @@ services:
 networks:
     turniere_traefik:
         external: true
+    turniere-beta_traefik:
+        external: true
