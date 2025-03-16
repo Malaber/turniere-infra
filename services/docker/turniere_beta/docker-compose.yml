@@ -1,0 +1,80 @@
+---
+services:
+    backend:
+        image: registry.gitlab.com/turniere/turniere-backend/production/commits:${TURNIERE_BACKEND_CONTAINER_VERSION}
+        restart: unless-stopped
+        environment:
+            - RAILS_MASTER_KEY=${RAILS_MASTER_KEY}
+            - RAILS_ENV=production
+            - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+            - POSTGRES_USERNAME=turniere
+            - POSTGRES_URL=postgresql://database/turniere
+            - MAILGUN_API_KEY=${MAILGUN_API_KEY}
+            - MAILGUN_DOMAIN=${MAILGUN_DOMAIN}
+        ports:
+            - "${LOCAL_BACKEND_PORT}:3000"
+        depends_on:
+            - database
+        networks:
+            - infra
+            - match
+            - traefik
+        container_name: turniere-backend
+        labels:
+            - "traefik.enable=true"
+            - "traefik.http.routers.turniere-backend.rule=Host(`beta.api.turnie.re`)"
+            - "traefik.http.services.turniere-backend.loadbalancer.server.port=3000"
+            - "traefik.http.routers.turniere-backend.entrypoints=websecure"
+            - "traefik.http.routers.turniere-backend.tls.certresolver=lets-encr"
+
+    frontend:
+        image: registry.gitlab.com/turniere/turniere-frontend/production/commits:${TURNIERE_FRONTEND_CONTAINER_VERSION}
+        restart: unless-stopped
+        environment:
+            - TURNIERE_API_URL=${TURNIERE_API_URL}
+        ports:
+            - "${LOCAL_FRONTEND_PORT}:80"
+        depends_on:
+            - backend
+        networks:
+            - traefik
+        labels:
+            - "traefik.enable=true"
+            - "traefik.http.routers.turniere-frontend.rule=Host(`beta.turnie.re`)"
+            - "traefik.http.services.turniere-frontend.loadbalancer.server.port=80"
+            - "traefik.http.routers.turniere-frontend.entrypoints=websecure"
+            - "traefik.http.routers.turniere-frontend.tls.certresolver=lets-encr"
+        container_name: turniere-frontend
+
+    database:
+        image: postgres:16-alpine
+        restart: unless-stopped
+        environment:
+            - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+            - POSTGRES_USER=turniere
+        volumes:
+            - ./local/database:/var/lib/postgresql/data
+        ports:
+            - "127.0.0.1:5432:5432"
+        networks:
+            - infra
+        container_name: turniere-database
+
+    match:
+        image: registry.gitlab.com/turniere/turniere-match/production/commits:${TURNIERE_MATCH_CONTAINER_VERSION}
+        restart: on-failure
+        container_name: turniere-match
+        ports:
+            - "${LOCAL_MATCH_PORT}:7070"
+        volumes:
+            - ./match_config.yaml:/app/config.yaml
+        networks:
+            - match
+
+networks:
+    infra:
+        driver: bridge
+    match:
+        driver: bridge
+    traefik:
+        driver: bridge

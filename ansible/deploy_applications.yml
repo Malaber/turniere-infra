@@ -9,5 +9,6 @@
 
 -   hosts: hetzner
     tasks:
+        -  include_tasks: tasks/deploy_turniere-beta.yml
         -  include_tasks: tasks/deploy_traefik.yml
         -  include_tasks: tasks/deploy_redirect.yml

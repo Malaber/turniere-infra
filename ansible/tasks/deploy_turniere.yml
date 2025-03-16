@@ -1,56 +1,12 @@
 ---
--   name: Create turniere group
-    become: yes
-    group:
-        name: turniere
-        state: present
--   name: Create turniere user
-    become: yes
-    user:
-        name: turniere
-        state: present
-        shell: /bin/bash
-        createhome: no
-        groups: "docker, turniere"
--   name: Copy application files to server
-    become: yes
-    copy:
-        src: ../../services/docker/turniere
-        dest: /srv/docker/
-        owner: turniere
-        group: turniere
-        mode: '0755'
--   name: Delete old env files
-    become: yes
-    command: bash -c 'rm -f /srv/docker/turniere/*.env'
--   name: Copy environment config to server
-    become: yes
-    copy:
-        src: "{{ item.src }}"
-        dest: "{{ item.dest }}"
-        owner: turniere
-        group: turniere
-        mode: '0755'
-    loop:
-        -   src: ../../servers/{{inventory_hostname}}/turniere/config.env
-            dest: /srv/docker/turniere/config.env
-        -   src: ../../servers/{{inventory_hostname}}/turniere/secret.env
-            dest: /srv/docker/turniere/secret.env
--   name: Combine env files
-    become: yes
-    command: bash -c '/usr/bin/cat /srv/docker/turniere/*.env > /srv/docker/turniere/.env'
--   name: Copy match_config
-    become: yes
-    copy:
-        src: ../../servers/{{inventory_hostname}}/turniere/match_config.yaml
-        dest: /srv/docker/turniere/match_config.yaml
-        owner: turniere
-        group: turniere
-        mode: '0600'
--   name: Pull turniere images
-    become: yes
-    become_user: turniere
-    command: bash -c 'docker compose -f /srv/docker/turniere/docker-compose.yml pull || true'
-    args:
-        chdir: /srv/docker/turniere
--   include_tasks: compose_start_turniere.yml
+- hosts: all
+  tasks:
+      - name: Deploy turniere
+        vars:
+            environment_name: turniere
+            app_src: ../../services/docker/turniere
+            app_dest: /srv/docker/turniere
+            env_files:
+                - { src: ../../servers/{{ inventory_hostname }}/turniere/config.env, dest: /srv/docker/turniere/config.env }
+                - { src: ../../servers/{{ inventory_hostname }}/turniere/secret.env, dest: /srv/docker/turniere/secret.env }
+        include_tasks: `ansible/tasks/deploy_turniere.yml`

@@ -6,6 +6,9 @@ ANSIBLE_PLAYBOOK = ansible-playbook $(INVENTORY_FILE) $(ANSIBLE_VAULT_PASSWORD_F
 deploy:
 	$(ANSIBLE_PLAYBOOK) -u dschaedler ansible/deploy_applications.yml
 
+deploy-hosts:
+	$(ANSIBLE_PLAYBOOK) -u dschaedler ansible/deploy_applications.yml --limit "$(HOSTS)"
+
 initial-config.root:
 	$(ANSIBLE_PLAYBOOK) -u root ansible/initial_config.yml
 

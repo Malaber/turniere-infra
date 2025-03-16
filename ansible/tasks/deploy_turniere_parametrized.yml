@@ -1,0 +1,51 @@
+---
+-   name: Create group \ {{ environment_name }}
+    become: yes
+    group:
+        name: "{{ environment_name }}"
+        state: present
+
+-   name: Create user \ {{ environment_name }}
+    become: yes
+    user:
+        name: "{{ environment_name }}"
+        state: present
+        shell: /bin/bash
+        createhome: no
+        groups: "docker, {{ environment_name }}"
+
+-   name: Copy {{ environment_name }} files to server
+    become: yes
+    copy:
+        src: "{{ app_src }}"
+        dest: "{{ app_dest }}"
+        owner: "{{ environment_name }}"
+        group: "{{ environment_name }}"
+        mode: '0755'
+
+-   name: Remove old env files for \ {{ environment_name }}
+    become: yes
+    command: bash -c 'rm -f {{ app_dest }}/*.env'
+
+-   name: Copy environment configs
+    become: yes
+    copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: "{{ environment_name }}"
+        group: "{{ environment_name }}"
+        mode: '0755'
+    loop: "{{ env_files }}"
+
+-   name: Combine env files
+    become: yes
+    command: bash -c '/usr/bin/cat {{ app_dest }}/*.env \> {{ app_dest }}/.env'
+
+-   name: Pull images for \ {{ environment_name }}
+    become: yes
+    become_user: "{{ environment_name }}"
+    command: bash -c 'docker compose -f {{ app_dest }}/docker-compose.yml pull \|\| true'
+    args:
+        chdir: "{{ app_dest }}"
+
+-   include_tasks: compose_start_turniere.yml
