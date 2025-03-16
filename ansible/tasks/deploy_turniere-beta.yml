@@ -7,4 +7,4 @@
         env_files:
             - { src: "../../servers/{{ inventory_hostname }}/turniere_beta/config.env", dest: "/srv/docker/turniere_beta/config.env" }
             - { src: "../../servers/{{ inventory_hostname }}/turniere_beta/secret.env", dest: "/srv/docker/turniere_beta/secret.env" }
-    include_tasks: tasks/deploy_turniere.yml
+    include_tasks: tasks/deploy_turniere_parametrized.yml
