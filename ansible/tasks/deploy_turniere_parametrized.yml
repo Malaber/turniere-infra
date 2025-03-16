@@ -1,11 +1,11 @@
 ---
--   name: Create group \ {{ environment_name }}
+-   name: Create group {{ environment_name }}
     become: yes
     group:
         name: "{{ environment_name }}"
         state: present
 
--   name: Create user \ {{ environment_name }}
+-   name: Create user {{ environment_name }}
     become: yes
     user:
         name: "{{ environment_name }}"
@@ -23,7 +23,7 @@
         group: "{{ environment_name }}"
         mode: '0755'
 
--   name: Remove old env files for \ {{ environment_name }}
+-   name: Remove old env files for {{ environment_name }}
     become: yes
     command: bash -c 'rm -f {{ app_dest }}/*.env'
 
@@ -39,21 +39,21 @@
 
 -   name: Combine env files
     become: yes
-    command: bash -c '/usr/bin/cat {{ app_dest }}/*.env \> {{ app_dest }}/.env'
+    command: 'bash -c "cat {{ app_dest }}/*.env > {{ app_dest }}/.env"'
 
--   name: Copy match\_config
+-   name: Copy match_config
     become: yes
     copy:
-        src: "../../servers/{{ inventory_hostname }}/{{ environment_name }}/match_config.yaml"
+        src: "../../servers/{{ inventory_hostname }}/{{ app_src }}/match_config.yaml"
         dest: "{{ app_dest }}/match_config.yaml"
         owner: "{{ environment_name }}"
         group: "{{ environment_name }}"
         mode: '0600'
 
--   name: Pull images for \ {{ environment_name }}
+-   name: Pull images for {{ environment_name }}
     become: yes
     become_user: "{{ environment_name }}"
-    command: bash -c 'docker compose -f {{ app_dest }}/docker-compose.yml pull \|\| true'
+    command: 'bash -c "docker compose -f {{ app_dest }}/docker-compose.yml pull || true"'
     args:
         chdir: "{{ app_dest }}"
 
