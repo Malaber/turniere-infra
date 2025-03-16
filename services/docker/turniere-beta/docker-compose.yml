@@ -55,7 +55,7 @@ services:
         volumes:
             - ./local/database:/var/lib/postgresql/data
         ports:
-            - "127.0.0.1:5432:5432"
+            - "${LOCAL_POSTGRES_PORT}:5432"
         networks:
             - infra
         container_name: turniere-beta-database
