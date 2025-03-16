@@ -22,10 +22,10 @@ services:
         container_name: turniere-beta-backend
         labels:
             - "traefik.enable=true"
-            - "traefik.http.routers.turniere-backend.rule=Host(`beta.api.turnie.re`)"
-            - "traefik.http.services.turniere-backend.loadbalancer.server.port=3000"
-            - "traefik.http.routers.turniere-backend.entrypoints=websecure"
-            - "traefik.http.routers.turniere-backend.tls.certresolver=lets-encr"
+            - "traefik.http.routers.turniere-beta-backend.rule=Host(`beta.api.turnie.re`)"
+            - "traefik.http.services.turniere-beta-backend.loadbalancer.server.port=3000"
+            - "traefik.http.routers.turniere-beta-backend.entrypoints=websecure"
+            - "traefik.http.routers.turniere-beta-backend.tls.certresolver=lets-encr"
 
     frontend:
         image: registry.gitlab.com/turniere/turniere-frontend/production/commits:${TURNIERE_FRONTEND_CONTAINER_VERSION}
@@ -40,10 +40,10 @@ services:
             - traefik
         labels:
             - "traefik.enable=true"
-            - "traefik.http.routers.turniere-frontend.rule=Host(`beta.turnie.re`)"
-            - "traefik.http.services.turniere-frontend.loadbalancer.server.port=80"
-            - "traefik.http.routers.turniere-frontend.entrypoints=websecure"
-            - "traefik.http.routers.turniere-frontend.tls.certresolver=lets-encr"
+            - "traefik.http.routers.turniere-beta-frontend.rule=Host(`beta.turnie.re`)"
+            - "traefik.http.services.turniere-beta-frontend.loadbalancer.server.port=80"
+            - "traefik.http.routers.turniere-beta-frontend.entrypoints=websecure"
+            - "traefik.http.routers.turniere-beta-frontend.tls.certresolver=lets-encr"
         container_name: turniere-beta-frontend
 
     database:
