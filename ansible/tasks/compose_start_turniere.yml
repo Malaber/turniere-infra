@@ -1,0 +1,6 @@
+---
+-   name: (Re)start turniere
+    include_tasks: compose_start_turniere_parametrized.yml
+    vars:
+        environment_name: turniere
+        app_dest: /srv/docker/turniere
