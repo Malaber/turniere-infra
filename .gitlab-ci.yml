@@ -8,6 +8,8 @@ include: 'ci/build_image.yaml'
 build_image:
     variables:
         DOCKER_IMAGE_ENVS: "production"
+    tags:
+        - docker
     # run only if dockerfile or build_image.yaml changed
     rules:
         -   if: $CI_PIPELINE_SOURCE == "push"
@@ -18,6 +20,8 @@ build_image:
 
 update_image_version:
     image: "${CI_REGISTRY_IMAGE}/production:latest"
+    tags:
+        - docker
     stage: update
     script:
         - python ci/update_image_version.py
@@ -28,6 +32,8 @@ update_image_version:
 
 deploy:
     image: "${CI_REGISTRY_IMAGE}/production:latest"
+    tags:
+        - docker
     stage: deploy
     before_script:
         # Configure SSH

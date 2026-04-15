@@ -2,6 +2,8 @@
 
 trigger_deployment:
     stage: deploy
+    tags:
+        - docker
     rules:
         - if: $CI_PIPELINE_SOURCE != "push"
           when: never
