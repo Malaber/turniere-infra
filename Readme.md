@@ -21,8 +21,11 @@ The shared GitLab image build job in `ci/build_image.yaml` now uses Docker Build
 Defaults:
 
 - `DOCKER_IMAGE_ENVS` defaults to `production development test`
-- `DOCKER_IMAGE_PLATFORMS` defaults to `linux/amd64`
+- `DOCKER_IMAGE_PLATFORMS` defaults to `linux/amd64,linux/arm64`
 - each image still defaults to `docker/<env>/Dockerfile`
+- image envs build in parallel as separate CI matrix jobs for `production`,
+  `development`, and `test`; jobs for envs not listed in `DOCKER_IMAGE_ENVS`
+  exit immediately
 
 Optional variables for repos that use a single multi-stage Dockerfile:
 

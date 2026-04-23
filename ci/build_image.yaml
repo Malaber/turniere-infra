@@ -4,47 +4,59 @@ build_image:
     stage: build
     tags:
         - shell
+    parallel:
+        matrix:
+            - DOCKER_IMAGE_ENV: "production"
+            - DOCKER_IMAGE_ENV: "development"
+            - DOCKER_IMAGE_ENV: "test"
     variables:
         DOCKER_BUILDKIT: "1"
-        DOCKER_IMAGE_PLATFORMS: "linux/amd64"
+        DOCKER_IMAGE_PLATFORMS: "linux/amd64,linux/arm64"
     after_script:
         - docker buildx rm "${BUILDX_BUILDER_NAME}" || true
         - docker logout "${CI_REGISTRY}" || true
     script:
         - |
+            [ -z "$DOCKER_IMAGE_ENVS" ] && DOCKER_IMAGE_ENVS="production development test"
+            case " ${DOCKER_IMAGE_ENVS} " in
+              *" ${DOCKER_IMAGE_ENV} "*) ;;
+              *)
+                echo "Skipping ${DOCKER_IMAGE_ENV}; not enabled by DOCKER_IMAGE_ENVS=${DOCKER_IMAGE_ENVS}"
+                exit 0
+                ;;
+            esac
+
             export BUILDX_BUILDER_NAME="turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}"
             echo "${CI_REGISTRY_PASSWORD}" | docker login -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
             docker buildx create --name "${BUILDX_BUILDER_NAME}" --driver docker-container --use
             docker buildx inspect --builder "${BUILDX_BUILDER_NAME}" --bootstrap
-            [ -z "$DOCKER_IMAGE_ENVS" ] && DOCKER_IMAGE_ENVS="production development test"
-            for env in $DOCKER_IMAGE_ENVS; do
-              dockerfile="${DOCKERFILE_PATH:-docker/${env}/Dockerfile}"
-              target=""
-              if [ -n "${DOCKER_BUILD_TARGETS}" ]; then
-                for build_target in ${DOCKER_BUILD_TARGETS}; do
-                  if [ "${build_target%%=*}" = "${env}" ]; then
-                    target="${build_target#*=}"
-                    break
-                  fi
-                done
-              fi
 
-              set -- \
-                docker buildx build \
-                --builder "${BUILDX_BUILDER_NAME}" \
-                --file "${dockerfile}" \
-                --platform "${DOCKER_IMAGE_PLATFORMS}" \
-                --build-arg "base_commit=${CI_COMMIT_SHA}" \
-                --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}" \
-                --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env},mode=max" \
-                --tag "${CI_REGISTRY_IMAGE}/${env}:latest" \
-                --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}" \
-                --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}"
+            dockerfile="${DOCKERFILE_PATH:-docker/${DOCKER_IMAGE_ENV}/Dockerfile}"
+            target=""
+            if [ -n "${DOCKER_BUILD_TARGETS}" ]; then
+              for build_target in ${DOCKER_BUILD_TARGETS}; do
+                if [ "${build_target%%=*}" = "${DOCKER_IMAGE_ENV}" ]; then
+                  target="${build_target#*=}"
+                  break
+                fi
+              done
+            fi
 
-              if [ -n "${target}" ]; then
-                set -- "$@" --target "${target}"
-              fi
+            set -- \
+              docker buildx build \
+              --builder "${BUILDX_BUILDER_NAME}" \
+              --file "${dockerfile}" \
+              --platform "${DOCKER_IMAGE_PLATFORMS}" \
+              --build-arg "base_commit=${CI_COMMIT_SHA}" \
+              --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${DOCKER_IMAGE_ENV}" \
+              --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${DOCKER_IMAGE_ENV},mode=max" \
+              --tag "${CI_REGISTRY_IMAGE}/${DOCKER_IMAGE_ENV}:latest" \
+              --tag "${CI_REGISTRY_IMAGE}/${DOCKER_IMAGE_ENV}/commits:${CI_COMMIT_SHA}" \
+              --tag "${CI_REGISTRY_IMAGE}/${DOCKER_IMAGE_ENV}/refs:${CI_COMMIT_REF_SLUG}"
 
-              set -- "$@" --push "${CI_PROJECT_DIR}"
-              "$@"
-            done
+            if [ -n "${target}" ]; then
+              set -- "$@" --target "${target}"
+            fi
+
+            set -- "$@" --push "${CI_PROJECT_DIR}"
+            "$@"
