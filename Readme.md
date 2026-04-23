@@ -25,7 +25,7 @@ Defaults:
 - `build_image_arm64` builds `linux/arm64` and then publishes multi-arch tags
 - each image still defaults to `docker/<env>/Dockerfile`
 - branch pipelines run fast amd64 build automatically
-- arm64 build is manual on non-default branches
+- arm64 build is manual and non-blocking on non-default branches
 - arm64 build runs automatically on default-branch pushes
 
 Optional variables for repos that use a single multi-stage Dockerfile:
