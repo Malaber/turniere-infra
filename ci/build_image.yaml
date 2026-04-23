@@ -3,22 +3,127 @@
 build_image:
     stage: build
     tags:
-        - docker
-    image:
-        name: gcr.io/kaniko-project/executor:debug
-        entrypoint: [""]
+        - shell
+    variables:
+        DOCKER_BUILDKIT: "1"
+        DOCKER_IMAGE_PLATFORM_AMD64: "linux/amd64"
+    after_script:
+        - docker buildx rm "${BUILDX_BUILDER_NAME}" || true
+        - docker logout "${CI_REGISTRY}" || true
     script:
-        - mkdir -p /kaniko/.docker
-        - echo "{\"auths\":{\"${CI_REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
         - |
             [ -z "$DOCKER_IMAGE_ENVS" ] && DOCKER_IMAGE_ENVS="production development test"
-            for env in $DOCKER_IMAGE_ENVS; do
-              /kaniko/executor --context "${CI_PROJECT_DIR}" \
-              --dockerfile "${CI_PROJECT_DIR}/docker/${env}/Dockerfile" \
-              --destination "${CI_REGISTRY_IMAGE}/${env}:latest" \
-              --destination "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}" \
-              --destination "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}" \
-              --build-arg base_commit="$CI_COMMIT_SHA" \
-              --cache=true \
-              --cache-copy-layers=true
+
+            export BUILDX_BUILDER_NAME="turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}"
+            echo "${CI_REGISTRY_PASSWORD}" | docker login -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
+            docker buildx create --name "${BUILDX_BUILDER_NAME}" --driver docker-container --use
+            docker buildx inspect --builder "${BUILDX_BUILDER_NAME}" --bootstrap
+
+            for env in ${DOCKER_IMAGE_ENVS}; do
+              dockerfile="${DOCKERFILE_PATH:-docker/${env}/Dockerfile}"
+              target=""
+              if [ -n "${DOCKER_BUILD_TARGETS}" ]; then
+                for build_target in ${DOCKER_BUILD_TARGETS}; do
+                  if [ "${build_target%%=*}" = "${env}" ]; then
+                    target="${build_target#*=}"
+                    break
+                  fi
+                done
+              fi
+
+              set -- \
+                docker buildx build \
+                --builder "${BUILDX_BUILDER_NAME}" \
+                --file "${dockerfile}" \
+                --platform "${DOCKER_IMAGE_PLATFORM_AMD64}" \
+                --build-arg "base_commit=${CI_COMMIT_SHA}" \
+                --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-amd64" \
+                --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-amd64,mode=max" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}:latest" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}:latest-amd64" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-amd64" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-amd64"
+
+              if [ -n "${target}" ]; then
+                set -- "$@" --target "${target}"
+              fi
+
+              set -- "$@" --push "${CI_PROJECT_DIR}"
+              "$@"
+            done
+
+build_image_arm64:
+    stage: build
+    tags:
+        - shell
+    needs:
+        - job: build_image
+    variables:
+        DOCKER_BUILDKIT: "1"
+        DOCKER_IMAGE_PLATFORM_ARM64: "linux/arm64"
+    rules:
+        - if: $CI_PIPELINE_SOURCE != "push"
+          when: never
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+          when: always
+        - when: manual
+    after_script:
+        - docker buildx rm "${BUILDX_BUILDER_NAME}" || true
+        - docker logout "${CI_REGISTRY}" || true
+    script:
+        - |
+            [ -z "$DOCKER_IMAGE_ENVS" ] && DOCKER_IMAGE_ENVS="production development test"
+
+            export BUILDX_BUILDER_NAME="turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}"
+            echo "${CI_REGISTRY_PASSWORD}" | docker login -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
+            docker buildx create --name "${BUILDX_BUILDER_NAME}" --driver docker-container --use
+            docker buildx inspect --builder "${BUILDX_BUILDER_NAME}" --bootstrap
+
+            for env in ${DOCKER_IMAGE_ENVS}; do
+              dockerfile="${DOCKERFILE_PATH:-docker/${env}/Dockerfile}"
+              target=""
+              if [ -n "${DOCKER_BUILD_TARGETS}" ]; then
+                for build_target in ${DOCKER_BUILD_TARGETS}; do
+                  if [ "${build_target%%=*}" = "${env}" ]; then
+                    target="${build_target#*=}"
+                    break
+                  fi
+                done
+              fi
+
+              set -- \
+                docker buildx build \
+                --builder "${BUILDX_BUILDER_NAME}" \
+                --file "${dockerfile}" \
+                --platform "${DOCKER_IMAGE_PLATFORM_ARM64}" \
+                --build-arg "base_commit=${CI_COMMIT_SHA}" \
+                --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-arm64" \
+                --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-arm64,mode=max" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}:latest-arm64" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-arm64" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-arm64"
+
+              if [ -n "${target}" ]; then
+                set -- "$@" --target "${target}"
+              fi
+
+              set -- "$@" --push "${CI_PROJECT_DIR}"
+              "$@"
+
+              docker buildx imagetools create \
+                --tag "${CI_REGISTRY_IMAGE}/${env}:latest" \
+                "${CI_REGISTRY_IMAGE}/${env}:latest-amd64" \
+                "${CI_REGISTRY_IMAGE}/${env}:latest-arm64"
+
+              docker buildx imagetools create \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}" \
+                "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-amd64" \
+                "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-arm64"
+
+              docker buildx imagetools create \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}" \
+                "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-amd64" \
+                "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-arm64"
             done
