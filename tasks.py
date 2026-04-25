@@ -1,7 +1,11 @@
 from invoke import task
+import os
 
 INVENTORY_FILE = "ansible/inventory"
-VAULT_PASSWORD_FILE = "~/.turniere_ansible_vault_password_file"
+VAULT_PASSWORD_FILE = os.environ.get(
+    "TURNIERE_ANSIBLE_VAULT_PASSWORD_FILE",
+    "~/.turniere_ansible_vault_password_file",
+)
 
 DEFAULT_USER = "dschaedler"
 ROOT_USER = "root"
