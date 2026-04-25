@@ -85,10 +85,14 @@ def push_updated_config_files_to_gitlab() -> None:
 
     # push to gitlab
     os.chmod(GIT_SSH_KEY, 0o600)
-    git_ssh_command = f"ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o IdentityFile={GIT_SSH_KEY}"
-    with repo.git.custom_environment(GIT_SSH_COMMAND=git_ssh_command):
-        repo.git.push()
+    git_ssh_command = (
+        f"ssh -o UserKnownHostsFile=/dev/null "
+        f"-o StrictHostKeyChecking=no "
+        f"-o IdentityFile={GIT_SSH_KEY}"
+    )
 
+    with repo.git.custom_environment(GIT_SSH_COMMAND=git_ssh_command):
+        repo.git.push("origin", f"HEAD:{CI_COMMIT_BRANCH}")
 
 if __name__ == "__main__":
     push_updated_config_files_to_gitlab()
