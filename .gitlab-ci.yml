@@ -52,5 +52,5 @@ deploy:
         - cp ci/ssh_config ~/.ssh/config
         - chmod 644 ~/.ssh/config
     script:
-        - invoke deploy
+        - invoke deploy-hosts --hosts hetzner
     resource_group: deploy
