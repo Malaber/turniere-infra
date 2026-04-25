@@ -19,16 +19,8 @@ build_image:
 
 
 build_image_arm64:
-    variables:
-        DOCKER_IMAGE_ENVS: "production"
-    # run only if dockerfile or build_image.yaml changed
     rules:
-        -   if: $CI_PIPELINE_SOURCE == "push"
-            changes:
-                - docker/production/Dockerfile
-                - ci/build_image.yaml
-                - .gitlab-ci.yml
-    resource_group: build_image
+        - when: never
 
 
 update_image_version:
