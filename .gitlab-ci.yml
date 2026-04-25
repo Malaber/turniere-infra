@@ -14,8 +14,9 @@ build_image:
     rules:
         -   if: $CI_PIPELINE_SOURCE == "push"
             changes:
-                - Dockerfile
+                - docker/production/Dockerfile
                 - ci/build_image.yaml
+                - .gitlab-ci.yml
     resource_group: build_image
 
 
@@ -28,8 +29,9 @@ build_image_arm64:
     rules:
         -   if: $CI_PIPELINE_SOURCE == "push"
             changes:
-                - Dockerfile
+                - docker/production/Dockerfile
                 - ci/build_image.yaml
+                - .gitlab-ci.yml
     resource_group: build_image
 
 
