@@ -18,6 +18,21 @@ build_image:
                 - ci/build_image.yaml
     resource_group: build_image
 
+
+build_image_arm64:
+    variables:
+        DOCKER_IMAGE_ENVS: "production"
+    tags:
+        - docker
+    # run only if dockerfile or build_image.yaml changed
+    rules:
+        -   if: $CI_PIPELINE_SOURCE == "push"
+            changes:
+                - Dockerfile
+                - ci/build_image.yaml
+    resource_group: build_image
+
+
 update_image_version:
     image: "${CI_REGISTRY_IMAGE}/production:latest"
     tags:
