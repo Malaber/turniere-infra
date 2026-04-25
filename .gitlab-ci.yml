@@ -8,8 +8,6 @@ include: 'ci/build_image.yaml'
 build_image:
     variables:
         DOCKER_IMAGE_ENVS: "production"
-    tags:
-        - docker
     # run only if dockerfile or build_image.yaml changed
     rules:
         -   if: $CI_PIPELINE_SOURCE == "push"
@@ -23,8 +21,6 @@ build_image:
 build_image_arm64:
     variables:
         DOCKER_IMAGE_ENVS: "production"
-    tags:
-        - docker
     # run only if dockerfile or build_image.yaml changed
     rules:
         -   if: $CI_PIPELINE_SOURCE == "push"
