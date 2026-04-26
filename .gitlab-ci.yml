@@ -34,12 +34,20 @@ update_image_version:
     # run only if triggered by parent pipeline and on master branch
     rules:
         - if: $CI_PIPELINE_SOURCE == "pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    artifacts:
+        paths:
+            - servers
+        expire_in: 1 day
 
 deploy:
     image: "${CI_REGISTRY_IMAGE}/production:latest"
     tags:
         - docker
     stage: deploy
+    needs:
+        - job: update_image_version
+          artifacts: true
+          optional: true
     before_script:
         # Configure SSH
         - eval $(ssh-agent -s)
