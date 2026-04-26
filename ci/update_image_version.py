@@ -68,25 +68,10 @@ def push_updated_config_files_to_gitlab() -> None:
 
     # setup git
     repo.git.remote("set-url", "origin", f"git@gitlab.com:{CI_PROJECT_PATH}.git")
-    repo.git.fetch("origin", CI_COMMIT_BRANCH)
-    repo.git.checkout(CI_COMMIT_BRANCH)
-    repo.git.reset("--hard", f"origin/{CI_COMMIT_BRANCH}")
 
     repo.config_writer().set_value("user", "name", GIT_USER_NAME).release()
     repo.config_writer().set_value("user", "email", GIT_USER_EMAIL).release()
 
-    update_config_files()
-
-    for file in CONFIG_FILES:
-        # Display git diff
-        print(repo.git.diff(file))
-        # add file to git commit
-        repo.git.add(file)
-
-    # create commit
-    repo.index.commit(f"Update {UPDATE_TARGET} to {UPDATE_COMMIT_SHA} \n\n[ci skip]")
-
-    # push to gitlab
     os.chmod(GIT_SSH_KEY, 0o600)
     git_ssh_command = (
         f"ssh -o UserKnownHostsFile=/dev/null "
@@ -95,6 +80,26 @@ def push_updated_config_files_to_gitlab() -> None:
     )
 
     with repo.git.custom_environment(GIT_SSH_COMMAND=git_ssh_command):
+        repo.git.fetch("origin", CI_COMMIT_BRANCH)
+        repo.git.checkout(CI_COMMIT_BRANCH)
+        repo.git.reset("--hard", f"origin/{CI_COMMIT_BRANCH}")
+
+        update_config_files()
+
+        for file in CONFIG_FILES:
+            # Display git diff
+            print(repo.git.diff(file))
+            # add file to git commit
+            repo.git.add(file)
+
+        if not repo.is_dirty(untracked_files=False):
+            print("No config changes to commit.")
+            return
+
+        # create commit
+        repo.index.commit(f"Update {UPDATE_TARGET} to {UPDATE_COMMIT_SHA}\n\n[ci skip]")
+
+        # push to gitlab
         repo.git.push("origin", f"HEAD:{CI_COMMIT_BRANCH}")
 
 if __name__ == "__main__":
