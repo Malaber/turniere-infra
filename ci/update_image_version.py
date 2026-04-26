@@ -68,6 +68,9 @@ def push_updated_config_files_to_gitlab() -> None:
 
     # setup git
     repo.git.remote("set-url", "origin", f"git@gitlab.com:{CI_PROJECT_PATH}.git")
+    repo.git.fetch("origin", CI_COMMIT_BRANCH)
+    repo.git.checkout(CI_COMMIT_BRANCH)
+    repo.git.reset("--hard", f"origin/{CI_COMMIT_BRANCH}")
 
     repo.config_writer().set_value("user", "name", GIT_USER_NAME).release()
     repo.config_writer().set_value("user", "email", GIT_USER_EMAIL).release()
