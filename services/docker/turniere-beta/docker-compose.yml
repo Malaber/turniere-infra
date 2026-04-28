@@ -17,7 +17,6 @@ services:
             - database
         networks:
             - infra
-            - match
             - traefik_traefik
         container_name: turniere-beta-backend
         labels:
@@ -60,21 +59,8 @@ services:
             - infra
         container_name: turniere-beta-database
 
-    match:
-        image: registry.gitlab.com/turniere/turniere-match/production/commits:${TURNIERE_MATCH_CONTAINER_VERSION}
-        restart: on-failure
-        container_name: turniere-beta-match
-        ports:
-            - "${LOCAL_MATCH_PORT}:7070"
-        volumes:
-            - ./match_config.yaml:/app/config.yaml
-        networks:
-            - match
-
 networks:
     infra:
-        driver: bridge
-    match:
         driver: bridge
     traefik_traefik:
         external: true
