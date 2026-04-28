@@ -47,15 +47,12 @@ def update_config_files() -> None:
     key = "".join([c if c.isalnum() and c.isascii() else "_" for c in key])
 
     for file in CONFIG_FILES:
-        set_key(dotenv_path=file, key_to_set=key, value_to_set=UPDATE_COMMIT_SHA)
-
-    # HACKY! remove all single quotes from all CONFIG_FILES
-    for file in CONFIG_FILES:
-        with open(file, "r") as f:
-            lines = f.readlines()
-        with open(file, "w") as f:
-            for line in lines:
-                f.write(line.replace("'", ""))
+        set_key(
+            dotenv_path=file,
+            key_to_set=key,
+            value_to_set=UPDATE_COMMIT_SHA,
+            quote_mode="never",
+        )
 
 def push_updated_config_files_to_gitlab() -> None:
     """
