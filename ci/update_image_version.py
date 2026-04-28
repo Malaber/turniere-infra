@@ -7,6 +7,7 @@ from git import Repo
 
 CONFIG_FILES = [
     Path("servers/host001.turnie.re/turniere/config.env"),
+    Path("servers/ergebnisse.fritz.box/turniere/config.env"),
 ]
 
 
