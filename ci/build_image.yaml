@@ -6,7 +6,10 @@ build_image:
         DOCKER_BUILDKIT: "1"
         DOCKER_IMAGE_PLATFORM_AMD64: "linux/amd64"
     after_script:
-        - docker buildx rm "turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" || true
+        - export DOCKER_CONFIG="${CI_PROJECT_DIR}/.docker-${CI_JOB_ID}"
+        - docker buildx prune --builder "turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" --all --force || true
+        - docker buildx rm --force "turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" || true
+        - docker volume ls -q --filter "name=buildx_buildkit_turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" | xargs -r docker volume rm || true
         - rm -rf "${CI_PROJECT_DIR}/.docker-${CI_JOB_ID}"
     script:
         - |
@@ -95,7 +98,10 @@ build_image_arm64:
         - when: manual
           allow_failure: true
     after_script:
-        - docker buildx rm "turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" || true
+        - export DOCKER_CONFIG="${CI_PROJECT_DIR}/.docker-${CI_JOB_ID}"
+        - docker buildx prune --builder "turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" --all --force || true
+        - docker buildx rm --force "turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" || true
+        - docker volume ls -q --filter "name=buildx_buildkit_turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" | xargs -r docker volume rm || true
         - rm -rf "${CI_PROJECT_DIR}/.docker-${CI_JOB_ID}"
     script:
         - |
