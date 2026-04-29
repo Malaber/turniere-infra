@@ -56,11 +56,14 @@ build_image:
                 --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-amd64" \
                 --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-${CI_COMMIT_REF_SLUG}-amd64" \
                 --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-${CI_COMMIT_REF_SLUG}-amd64,mode=max,ignore-error=true" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}" \
                 --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-amd64" \
+                --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}" \
                 --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-amd64"
 
               if [ "${CI_COMMIT_BRANCH}" = "${CI_DEFAULT_BRANCH}" ]; then
                 set -- "$@" \
+                  --tag "${CI_REGISTRY_IMAGE}/${env}:latest" \
                   --tag "${CI_REGISTRY_IMAGE}/${env}:latest-amd64" \
                   --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-amd64,mode=max,ignore-error=true"
               fi
