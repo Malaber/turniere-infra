@@ -6,22 +6,38 @@ build_image:
         DOCKER_BUILDKIT: "1"
         DOCKER_IMAGE_PLATFORM_AMD64: "linux/amd64"
     after_script:
-        - docker buildx rm "${BUILDX_BUILDER_NAME}" || true
-        - docker logout "${CI_REGISTRY}" || true
+        - docker buildx rm "turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" || true
+        - rm -rf "${CI_PROJECT_DIR}/.docker-${CI_JOB_ID}"
     script:
         - |
-            [ -z "$DOCKER_IMAGE_ENVS" ] && DOCKER_IMAGE_ENVS="production development test"
+            set -euo pipefail
+
+            export DOCKER_CONFIG="${CI_PROJECT_DIR}/.docker-${CI_JOB_ID}"
+            mkdir -p "${DOCKER_CONFIG}"
 
             export BUILDX_BUILDER_NAME="turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}"
-            echo "${CI_REGISTRY_PASSWORD}" | docker login -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
-            docker buildx create --name "${BUILDX_BUILDER_NAME}" --driver docker-container --use
-            docker buildx inspect --builder "${BUILDX_BUILDER_NAME}" --bootstrap
+
+            echo "${CI_REGISTRY_PASSWORD}" | docker login \
+              -u "${CI_REGISTRY_USER}" \
+              --password-stdin \
+              "${CI_REGISTRY}"
+
+            docker buildx create \
+              --name "${BUILDX_BUILDER_NAME}" \
+              --driver docker-container \
+              --use
+
+            docker buildx inspect \
+              --builder "${BUILDX_BUILDER_NAME}" \
+              --bootstrap
+
+            DOCKER_IMAGE_ENVS="${DOCKER_IMAGE_ENVS:-production development test}"
 
             for env in ${DOCKER_IMAGE_ENVS}; do
               dockerfile="${DOCKERFILE_PATH:-docker/${env}/Dockerfile}"
               target=""
 
-              if [ -n "${DOCKER_BUILD_TARGETS}" ]; then
+              if [ -n "${DOCKER_BUILD_TARGETS:-}" ]; then
                 for build_target in ${DOCKER_BUILD_TARGETS}; do
                   if [ "${build_target%%=*}" = "${env}" ]; then
                     target="${build_target#*=}"
@@ -33,20 +49,20 @@ build_image:
               set -- \
                 docker buildx build \
                 --builder "${BUILDX_BUILDER_NAME}" \
+                --progress plain \
                 --file "${dockerfile}" \
                 --platform "${DOCKER_IMAGE_PLATFORM_AMD64}" \
                 --build-arg "base_commit=${CI_COMMIT_SHA}" \
                 --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-amd64" \
-                --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-amd64,mode=max" \
-                --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}" \
-                --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}" \
+                --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-${CI_COMMIT_REF_SLUG}-amd64" \
+                --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-${CI_COMMIT_REF_SLUG}-amd64,mode=max,ignore-error=true" \
                 --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-amd64" \
                 --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-amd64"
 
               if [ "${CI_COMMIT_BRANCH}" = "${CI_DEFAULT_BRANCH}" ]; then
                 set -- "$@" \
-                  --tag "${CI_REGISTRY_IMAGE}/${env}:latest" \
-                  --tag "${CI_REGISTRY_IMAGE}/${env}:latest-amd64"
+                  --tag "${CI_REGISTRY_IMAGE}/${env}:latest-amd64" \
+                  --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-amd64,mode=max,ignore-error=true"
               fi
 
               if [ -n "${target}" ]; then
@@ -54,6 +70,7 @@ build_image:
               fi
 
               set -- "$@" --push "${CI_PROJECT_DIR}"
+
               "$@"
             done
 
@@ -75,22 +92,38 @@ build_image_arm64:
         - when: manual
           allow_failure: true
     after_script:
-        - docker buildx rm "${BUILDX_BUILDER_NAME}" || true
-        - docker logout "${CI_REGISTRY}" || true
+        - docker buildx rm "turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}" || true
+        - rm -rf "${CI_PROJECT_DIR}/.docker-${CI_JOB_ID}"
     script:
         - |
-            [ -z "$DOCKER_IMAGE_ENVS" ] && DOCKER_IMAGE_ENVS="production development test"
+            set -euo pipefail
+
+            export DOCKER_CONFIG="${CI_PROJECT_DIR}/.docker-${CI_JOB_ID}"
+            mkdir -p "${DOCKER_CONFIG}"
 
             export BUILDX_BUILDER_NAME="turniere-buildx-${CI_PIPELINE_ID}-${CI_JOB_ID}"
-            echo "${CI_REGISTRY_PASSWORD}" | docker login -u "${CI_REGISTRY_USER}" --password-stdin "${CI_REGISTRY}"
-            docker buildx create --name "${BUILDX_BUILDER_NAME}" --driver docker-container --use
-            docker buildx inspect --builder "${BUILDX_BUILDER_NAME}" --bootstrap
+
+            echo "${CI_REGISTRY_PASSWORD}" | docker login \
+              -u "${CI_REGISTRY_USER}" \
+              --password-stdin \
+              "${CI_REGISTRY}"
+
+            docker buildx create \
+              --name "${BUILDX_BUILDER_NAME}" \
+              --driver docker-container \
+              --use
+
+            docker buildx inspect \
+              --builder "${BUILDX_BUILDER_NAME}" \
+              --bootstrap
+
+            DOCKER_IMAGE_ENVS="${DOCKER_IMAGE_ENVS:-production development test}"
 
             for env in ${DOCKER_IMAGE_ENVS}; do
               dockerfile="${DOCKERFILE_PATH:-docker/${env}/Dockerfile}"
               target=""
 
-              if [ -n "${DOCKER_BUILD_TARGETS}" ]; then
+              if [ -n "${DOCKER_BUILD_TARGETS:-}" ]; then
                 for build_target in ${DOCKER_BUILD_TARGETS}; do
                   if [ "${build_target%%=*}" = "${env}" ]; then
                     target="${build_target#*=}"
@@ -102,17 +135,20 @@ build_image_arm64:
               set -- \
                 docker buildx build \
                 --builder "${BUILDX_BUILDER_NAME}" \
+                --progress plain \
                 --file "${dockerfile}" \
                 --platform "${DOCKER_IMAGE_PLATFORM_ARM64}" \
                 --build-arg "base_commit=${CI_COMMIT_SHA}" \
                 --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-arm64" \
-                --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-arm64,mode=max" \
+                --cache-from "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-${CI_COMMIT_REF_SLUG}-arm64" \
+                --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-${CI_COMMIT_REF_SLUG}-arm64,mode=max,ignore-error=true" \
                 --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-arm64" \
                 --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-arm64"
 
               if [ "${CI_COMMIT_BRANCH}" = "${CI_DEFAULT_BRANCH}" ]; then
                 set -- "$@" \
-                  --tag "${CI_REGISTRY_IMAGE}/${env}:latest-arm64"
+                  --tag "${CI_REGISTRY_IMAGE}/${env}:latest-arm64" \
+                  --cache-to "type=registry,ref=${CI_REGISTRY_IMAGE}/buildcache:${env}-arm64,mode=max,ignore-error=true"
               fi
 
               if [ -n "${target}" ]; then
@@ -120,12 +156,25 @@ build_image_arm64:
               fi
 
               set -- "$@" --push "${CI_PROJECT_DIR}"
+
               "$@"
+
+              docker buildx imagetools inspect \
+                "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-amd64"
+
+              docker buildx imagetools inspect \
+                "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-arm64"
 
               docker buildx imagetools create \
                 --tag "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}" \
                 "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-amd64" \
                 "${CI_REGISTRY_IMAGE}/${env}/commits:${CI_COMMIT_SHA}-arm64"
+
+              docker buildx imagetools inspect \
+                "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-amd64"
+
+              docker buildx imagetools inspect \
+                "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-arm64"
 
               docker buildx imagetools create \
                 --tag "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}" \
@@ -133,6 +182,12 @@ build_image_arm64:
                 "${CI_REGISTRY_IMAGE}/${env}/refs:${CI_COMMIT_REF_SLUG}-arm64"
 
               if [ "${CI_COMMIT_BRANCH}" = "${CI_DEFAULT_BRANCH}" ]; then
+                docker buildx imagetools inspect \
+                  "${CI_REGISTRY_IMAGE}/${env}:latest-amd64"
+
+                docker buildx imagetools inspect \
+                  "${CI_REGISTRY_IMAGE}/${env}:latest-arm64"
+
                 docker buildx imagetools create \
                   --tag "${CI_REGISTRY_IMAGE}/${env}:latest" \
                   "${CI_REGISTRY_IMAGE}/${env}:latest-amd64" \
