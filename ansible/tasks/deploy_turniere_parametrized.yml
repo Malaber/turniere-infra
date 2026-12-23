@@ -1,51 +1,78 @@
 ---
--   name: Create group {{ environment_name }}
-    become: yes
-    group:
+- name: Prepare {{ environment_name }} on this host
+  become: true
+  block:
+    - name: Create stack group
+      ansible.builtin.group:
         name: "{{ environment_name }}"
-        state: present
 
--   name: Create user {{ environment_name }}
-    become: yes
-    user:
+    - name: Grant the stack user Docker access
+      ansible.builtin.user:
         name: "{{ environment_name }}"
-        state: present
         shell: /bin/bash
-        createhome: no
-        groups: "docker, {{ environment_name }}"
+        create_home: false
+        groups: [docker, "{{ environment_name }}"]
+        append: true
 
--   name: Copy {{ environment_name }} files to server
-    become: yes
-    copy:
-        src: "{{ app_src }}/."
-        dest: "{{ app_dest }}"
+    # Otherwise Ansible also creates a missing /srv/docker with the first
+    # project's private owner and mode, locking out the other stack.
+    - name: Ensure shared parent exists without changing existing ownership
+      ansible.builtin.file:
+        path: "{{ app_dest | dirname }}"
+        state: directory
+
+    - name: Ensure the project directory exists
+      ansible.builtin.file:
+        path: "{{ app_dest }}"
+        state: directory
         owner: "{{ environment_name }}"
         group: "{{ environment_name }}"
-        mode: '0755'
+        mode: '0750'
 
--   name: Remove old env files for {{ environment_name }}
-    become: yes
-    command: bash -c 'rm -f {{ app_dest }}/*.env'
-
--   name: Copy environment configs
-    become: yes
-    copy:
-        src: "{{ item.src }}"
-        dest: "{{ item.dest }}"
+    - name: Install only this project's Compose file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../services/docker/{{ environment_name }}/docker-compose.yml"
+        dest: "{{ app_dest }}/docker-compose.yml"
         owner: "{{ environment_name }}"
         group: "{{ environment_name }}"
-        mode: '0755'
-    loop: "{{ env_files }}"
+        mode: '0644'
 
--   name: Combine env files
-    become: yes
-    command: 'bash -c "cat {{ app_dest }}/*.env > {{ app_dest }}/.env"'
+    - name: Install the two environment fragments
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../servers/{{ inventory_hostname }}/{{ environment_name }}/{{ item }}"
+        dest: "{{ app_dest }}/{{ item }}"
+        owner: "{{ environment_name }}"
+        group: "{{ environment_name }}"
+        mode: '0600'
+      loop: [config.env, secret.env]
+      no_log: true
+      diff: false
 
--   name: Pull images for {{ environment_name }}
-    become: yes
-    become_user: "{{ environment_name }}"
-    command: 'bash -c "docker compose -f {{ app_dest }}/docker-compose.yml pull || true"'
-    args:
-        chdir: "{{ app_dest }}"
+    - name: Assemble only managed fragments in deterministic order
+      ansible.builtin.assemble:
+        src: "{{ app_dest }}"
+        regexp: '^(config|secret)\.env$'
+        dest: "{{ app_dest }}/.env"
+        owner: "{{ environment_name }}"
+        group: "{{ environment_name }}"
+        mode: '0600'
+      no_log: true
+      diff: false
+      when: not ansible_check_mode
 
--   include_tasks: compose_start_turniere_parametrized.yml
+- name: Reconcile {{ environment_name }} services
+  become: true
+  become_user: "{{ environment_name }}"
+  vars:
+    ansible_ssh_pipelining: true
+    ansible_remote_tmp: /tmp
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dest }}"
+    project_name: "{{ environment_name }}"
+    files: [docker-compose.yml]
+    state: present
+    pull: missing
+    recreate: auto
+    wait: true
+    wait_timeout: 120
+  when: not ansible_check_mode

@@ -1,0 +1,24 @@
+---
+- name: Deploy production applications
+  hosts: host001.turnie.re:&hetzner
+  gather_facts: false
+  vars:
+    environment_name: turniere
+    app_dest: "/srv/docker/{{ environment_name }}"
+  tasks:
+    - ansible.builtin.import_tasks: tasks/deploy_turniere_parametrized.yml
+  post_tasks:
+    - name: Verify production API and website after migrations
+      ansible.builtin.uri:
+        url: "{{ item }}"
+        status_code: 200
+        follow_redirects: none
+      loop:
+        - https://api.turnie.re/healthz
+        - https://turnie.re
+      delegate_to: localhost
+      register: health
+      until: health.status | default(0) == 200
+      retries: 36
+      delay: 5
+      when: not ansible_check_mode
