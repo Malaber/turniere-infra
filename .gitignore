@@ -1,2 +1,5 @@
 /db_dump/ergebnisse.fritz.box/home/dschaedler/dump_turniere.sql
 /.idea
+
+__pycache__/
+.venv/

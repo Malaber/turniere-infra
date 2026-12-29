@@ -1,64 +1,71 @@
 stages:
+    - validate
     - build
-    - update
     - deploy
 
 include: 'ci/build_image.yaml'
 
+validate:
+    image: python:3.14
+    tags: [docker]
+    stage: validate
+    rules:
+        - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+        - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+          when: never
+        - if: '$CI_COMMIT_BRANCH'
+    script:
+        - pip install -r ci/requirements.txt
+        - inv ci-check
+
 build_image:
     variables:
         DOCKER_IMAGE_ENVS: "production"
-    # run only if dockerfile or build_image.yaml changed
     rules:
-        -   if: $CI_PIPELINE_SOURCE == "push"
-            changes:
-                - docker/production/Dockerfile
-                - ci/build_image.yaml
-                - .gitlab-ci.yml
+        - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+          changes:
+              - docker/production/Dockerfile
+              - ci/build_image.yaml
     resource_group: build_image
-
 
 build_image_arm64:
     rules:
         - when: never
 
-
-update_image_version:
-    image: "${CI_REGISTRY_IMAGE}/production:latest"
-    tags:
-        - docker
-    stage: update
-    script:
-        - python ci/update_image_version.py
-    resource_group: update_image_version
-    # run only if triggered by parent pipeline and on master branch
-    rules:
-        - if: $CI_PIPELINE_SOURCE == "pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    artifacts:
-        paths:
-            - servers
-        expire_in: 1 day
-
-deploy:
-    image: "${CI_REGISTRY_IMAGE}/production:latest"
-    tags:
-        - docker
+.deploy:
+    image: python:3.14
+    tags: [docker]
     stage: deploy
-    needs:
-        - job: update_image_version
-          artifacts: true
-          optional: true
+    rules:
+        - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+          when: manual
+          allow_failure: true
     before_script:
-        # Configure SSH
+        - test "$(git ls-remote origin "refs/heads/$CI_DEFAULT_BRANCH" | cut -f1)" = "$CI_COMMIT_SHA"
+        - pip install -r ci/requirements.txt
         - eval $(ssh-agent -s)
         - chmod 400 "$GITLAB_AT_TURNIERE_SSH_PRIVATE_KEY"
         - ssh-add "$GITLAB_AT_TURNIERE_SSH_PRIVATE_KEY"
         - mkdir -p ~/.ssh
         - chmod 700 ~/.ssh
         - cp ci/known_hosts ~/.ssh/known_hosts
-        - chmod 644 ~/.ssh/known_hosts
         - cp ci/ssh_config ~/.ssh/config
-        - chmod 644 ~/.ssh/config
+        - chmod 644 ~/.ssh/known_hosts ~/.ssh/config
+
+deploy_beta:
+    extends: .deploy
+    environment:
+        name: beta
+        url: https://beta.turnie.re
+    resource_group: deploy-beta
     script:
-        - invoke deploy-hosts --hosts hetzner
-    resource_group: deploy
+        - inv deploy-beta
+
+deploy_production:
+    extends: .deploy
+    environment:
+        name: production
+        url: https://turnie.re
+    resource_group: deploy-production
+    script:
+        - inv deploy-production

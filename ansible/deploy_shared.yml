@@ -1,0 +1,7 @@
+---
+- name: Maintain shared routing
+  hosts: hetzner
+  gather_facts: false
+  tasks:
+    - ansible.builtin.import_tasks: tasks/deploy_traefik.yml
+    - ansible.builtin.import_tasks: tasks/deploy_redirect.yml

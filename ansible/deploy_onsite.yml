@@ -1,0 +1,9 @@
+---
+- name: Deploy onsite applications
+  hosts: onsite
+  gather_facts: false
+  vars:
+    environment_name: turniere
+    app_dest: "/srv/docker/{{ environment_name }}"
+  tasks:
+    - ansible.builtin.import_tasks: tasks/deploy_turniere_parametrized.yml

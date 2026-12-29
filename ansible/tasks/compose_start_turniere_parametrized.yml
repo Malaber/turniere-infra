@@ -1,7 +1,0 @@
----
--   name: (Re)start {{ environment_name }}
-    become: yes
-    become_user: "{{ environment_name }}"
-    command: docker compose -f "{{ app_dest }}/docker-compose.yml" up --force-recreate -d
-    args:
-        chdir: "{{ app_dest }}"

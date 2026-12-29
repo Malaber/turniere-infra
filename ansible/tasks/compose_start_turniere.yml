@@ -1,6 +1,13 @@
 ---
--   name: (Re)start turniere
-    include_tasks: compose_start_turniere_parametrized.yml
-    vars:
-        environment_name: turniere
-        app_dest: /srv/docker/turniere
+# Database promotion explicitly needs a restart even if Compose sees no config change.
+- name: Restart production after database restore
+  become: true
+  become_user: turniere
+  vars:
+    ansible_ssh_pipelining: true
+    ansible_remote_tmp: /tmp
+  community.docker.docker_compose_v2:
+    project_src: /srv/docker/turniere
+    project_name: turniere
+    state: present
+    recreate: always
