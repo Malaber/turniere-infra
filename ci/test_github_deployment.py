@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from deployment_request import validate_images
-from receive_deployment import deploy
+from receive_deployment import check_host_files, deploy
 
 IMAGES = [f"ghcr.io/malaber/turniere-{component}@sha256:{digit * 64}"
           for component, digit in (("backend", "1"), ("frontend", "2"))]
@@ -31,6 +31,7 @@ class DeploymentTests(unittest.TestCase):
             prod_file = production / ".env"
             prod_file.write_text("production\n")
             with patch("receive_deployment.DOCKER_ROOT", root), \
+                 patch("receive_deployment.check_host_files"), \
                  patch("receive_deployment.subprocess.check_output", return_value="database\n"), \
                  patch("receive_deployment.subprocess.run") as docker:
                 deploy("beta", IMAGES)
@@ -42,6 +43,41 @@ class DeploymentTests(unittest.TestCase):
                 command = attempt.args[0]
                 self.assertEqual(command[command.index("--project-name") + 1], "turniere-beta")
                 self.assertEqual(command[-2:], ["backend", "frontend"])
+
+    def test_receiver_rejects_readable_env_and_symlinked_compose(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            project = root / "turniere-beta"
+            project.mkdir()
+            env = project / ".env"
+            env.touch(mode=0o644)
+            compose = project / "docker-compose.yml"
+            compose.touch()
+            real_lstat = Path.lstat
+
+            def as_root(path):
+                metadata = real_lstat(path)
+                return os.stat_result((metadata.st_mode, metadata.st_ino, metadata.st_dev,
+                                       metadata.st_nlink, 0, *metadata[5:]))
+
+            with patch.object(Path, "lstat", as_root):
+                with self.assertRaisesRegex(PermissionError, "readable by root only"):
+                    check_host_files(project)
+                env.chmod(0o600)
+                check_host_files(project)
+                compose.unlink()
+                compose.symlink_to(env)
+                with self.assertRaisesRegex(PermissionError, "docker-compose.yml"):
+                    check_host_files(project)
+
+    def test_forced_command_rejects_other_ssh_requests(self):
+        receiver = Path(__file__).with_name("ssh-receiver.sh").resolve()
+        for command in ("", "sh", "deploy production"):
+            with self.subTest(command=command):
+                result = subprocess.run(["sh", str(receiver), "beta"], capture_output=True,
+                                        env={**os.environ, "SSH_ORIGINAL_COMMAND": command})
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stderr, b"")
 
     def test_ssh_entrypoint_sends_only_beta_pins(self):
         script = Path(__file__).with_name("ssh-deploy.sh").resolve()
@@ -63,5 +99,5 @@ class DeploymentTests(unittest.TestCase):
                                          "DEPLOY_HOST": "beta.example.org", "DEPLOY_SSH_KEY": "test-key",
                                          "DEPLOY_KNOWN_HOSTS": "test-host-key"})
             self.assertEqual(result.stdout.splitlines(), IMAGES)
-            self.assertIn("turniere-deploy@beta.example.org", result.stderr.splitlines())
+            self.assertIn("turniere-deploy-beta@beta.example.org", result.stderr.splitlines())
             self.assertIn("StrictHostKeyChecking=yes", result.stderr.splitlines())

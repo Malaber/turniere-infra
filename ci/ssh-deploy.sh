@@ -17,4 +17,4 @@ unset DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS
 printf '%s\n' "$pins" | ssh -F /dev/null -T -i "$ssh_dir/key" \
     -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
     -o UserKnownHostsFile="$ssh_dir/known_hosts" -o GlobalKnownHostsFile=/dev/null \
-    -o ConnectTimeout=15 "turniere-deploy@$DEPLOY_HOST" deploy
+    -o ConnectTimeout=15 "turniere-deploy-$target@$DEPLOY_HOST" deploy

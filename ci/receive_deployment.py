@@ -15,10 +15,21 @@ from deployment_request import COMPONENTS, PROJECTS, validate_images
 DOCKER_ROOT = Path("/srv/docker")
 
 
+def check_host_files(directory):
+    for path in (directory.parent, directory, directory / "docker-compose.yml", directory / ".env"):
+        metadata = path.lstat()
+        expected_type = stat.S_ISDIR if path in (directory.parent, directory) else stat.S_ISREG
+        if not expected_type(metadata.st_mode) or metadata.st_uid != 0 or metadata.st_mode & 0o022:
+            raise PermissionError(f"Deployment path must be root-owned and protected: {path}")
+        if path.name == ".env" and metadata.st_mode & 0o077:
+            raise PermissionError("The deployment environment file must be readable by root only")
+
+
 def deploy(environment, images):
     images = validate_images(images)
     project = PROJECTS[environment]
     directory = DOCKER_ROOT / project
+    check_host_files(directory)
     dotenv = directory / ".env"
     with (directory / ".github-deploy.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
