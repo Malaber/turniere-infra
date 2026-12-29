@@ -1,0 +1,32 @@
+name: Deploy beta
+on:
+  push:
+    branches: [main]
+    paths:
+      - servers/host001.turnie.re/turniere-beta/config.env
+permissions:
+  contents: read
+concurrency:
+  group: deploy-beta
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'Malaber/turniere-infra' && github.ref == 'refs/heads/main' && vars.BETA_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: beta
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Apply reviewed image digests
+        env:
+          DEPLOY_HOST: ${{ vars.BETA_DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.BETA_DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.BETA_DEPLOY_KNOWN_HOSTS }}
+        run: bash ci/ssh-deploy.sh beta
+      - name: Verify the API and website
+        run: |
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 5 --max-time 10 --output /dev/null https://beta.api.turnie.re/healthz
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 5 --max-time 10 --output /dev/null https://beta.turnie.re

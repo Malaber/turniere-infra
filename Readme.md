@@ -114,3 +114,8 @@ variables:
   DOCKERFILE_PATH: "Dockerfile"
   DOCKER_BUILD_TARGETS: "production=production test=test"
 ```
+
+## GitHub Actions cutover
+
+See [GitHub deployment setup](ci/GITHUB_MIGRATION.md) for automatic beta
+deployment from reviewed digest pins and the manual production approval flow.
